@@ -32,3 +32,13 @@
 @media(max-width:900px){.rv2-navLinks{display:none}.rv2-hero{display:flex;flex-direction:column;height:auto;min-height:0;padding-top:76px;padding-bottom:76px}.rv2-heroCopy{text-align:center}.rv2-kicker{justify-content:center}.rv2-subhead{margin-inline:auto}.rv2-actions{justify-content:center}.rv2-proofline{margin-top:32px!important}.rv2-world{height:520px;min-height:0}.rv2-scrollLink{bottom:20px}.rv2-industryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rv2-industry,.rv2-industry.rv2-featured{grid-column:span 1}.rv2-footer .rv2-wrap{justify-content:center}}
 @media(max-width:640px){.rv2-wrap{width:min(calc(100% - 36px),1480px)}.rv2-header{height:70px}.rv2-logo{font-size:23px}.rv2-outlineLink{font-size:11px;padding:9px 12px}.rv2-hero{padding-top:56px;padding-bottom:61px}.rv2 h1{font-size:clamp(42px,11.8vw,62px);margin:23px 0 18px}.rv2-subhead{font-size:16px}.rv2-button{min-height:50px;padding:0 15px;font-size:12px;gap:8px}.rv2-actions{gap:10px;margin-top:25px}.rv2-world{height:355px}.rv2-metalRing{border-width:18px}.rv2-cube span{font-size:60px}.rv2-pedestal{height:20px}.rv2-conceptNotice{font-size:8px}.rv2-section{padding:72px 0}.rv2-section h2{font-size:clamp(35px,9vw,49px)}.rv2-lead{font-size:15px}.rv2-stageGrid,.rv2-capabilityGrid,.rv2-industryGrid{grid-template-columns:1fr;margin-top:35px}.rv2-stage,.rv2-capability{min-height:150px}.rv2-stage h3,.rv2-capability h3{margin-top:20px}.rv2-industry,.rv2-industry.rv2-featured{grid-column:auto;min-height:180px}.rv2-industry h3{margin-top:24px}.rv2-footer nav{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.rv2 .rv2-metalRing{animation:none}.rv2 .rv2-button{transition:none}}
+
+/* Progressive enhancement: only the 3D canvas replaces visual centerpiece. */
+.rv2-world3d {touch-action:pan-y;}
+.rv2-realCanvas {position:absolute;inset:0;width:100%;height:100%;z-index:4;opacity:0;transition:opacity .4s ease;pointer-events:none;}
+.rv2-activeCanvas {opacity:1;}
+.rv2-world3d .rv2-visualControls {position:absolute;bottom:4%;right:4%;z-index:13;color:#9db4d7;font-size:10px;letter-spacing:.09em;display:flex;gap:12px;align-items:center;}
+.rv2-visualControls button {color:#e3ecff;border:1px solid rgba(192,213,255,.4);background:rgba(4,11,25,.85);padding:7px 12px;border-radius:999px;cursor:pointer;letter-spacing:0;font-size:11px;}
+.rv2-visualControls button:focus-visible {outline:2px solid #b9d8ff;outline-offset:3px;}
+.rv2-world3d:has(.rv2-activeCanvas) .rv2-pedestal {opacity:.35;}
+@media(prefers-reduced-motion:reduce){.rv2-realCanvas{display:none;}}
