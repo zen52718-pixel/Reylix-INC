@@ -141,6 +141,7 @@ function parseGlb(buffer: ArrayBuffer, gl: WebGLRenderingContext): ModelPart[] {
 
 export default function OrbitalCore() {
   const canvasRef=useRef<HTMLCanvasElement>(null);
+  const stillRef=useRef<HTMLImageElement>(null);
   const regionRef=useRef<HTMLDivElement>(null);
   const [status,setStatus]=useState<Status>('loading');
   const [posterReady,setPosterReady]=useState(false);
@@ -149,6 +150,15 @@ export default function OrbitalCore() {
   const [mobile3DRequested,setMobile3DRequested]=useState(false);
   const [mobile3DAllowed,setMobile3DAllowed]=useState(false);
   const motionRef=useRef(true);
+  // SSR images may finish loading before React attaches onLoad handlers.
+  // Inspect the native image state after hydration to prevent a hidden still.
+  useEffect(()=>{
+    const img=stillRef.current;
+    if(img?.complete){
+      if(img.naturalWidth>0)setPosterReady(true);
+      else setPosterFailed(true);
+    }
+  },[]);
   useEffect(()=>{motionRef.current=motion;},[motion]);
 
   useEffect(()=>{
@@ -292,6 +302,7 @@ export default function OrbitalCore() {
         <picture>
           <source media="(max-width: 640px)" srcSet="/reylix-v2/cinematic-mobile.webp" />
           <img
+          ref={stillRef}
           className={'rv2-cinematicStill '+(posterReady?'rv2-cinematicReady':'')}
           src="/reylix-v2/cinematic-desktop.webp"
           alt=""
