@@ -146,6 +146,8 @@ export default function OrbitalCore() {
   const [posterReady,setPosterReady]=useState(false);
   const [posterFailed,setPosterFailed]=useState(false);
   const [motion,setMotion]=useState(true);
+  const [mobile3DRequested,setMobile3DRequested]=useState(false);
+  const [mobile3DAllowed,setMobile3DAllowed]=useState(false);
   const motionRef=useRef(true);
   useEffect(()=>{motionRef.current=motion;},[motion]);
 
@@ -160,7 +162,12 @@ export default function OrbitalCore() {
     let parts:ModelPart[]=[];
     const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+    const isMobile=window.matchMedia('(max-width: 900px)').matches;
+    setMobile3DAllowed(Boolean(isMobile&&!prefersReduced&&!saveData));
     if(prefersReduced||saveData){setMotion(false);motionRef.current=false;setStatus('fallback');return;}
+    // Always show the crisp local still immediately on mobile. Explicit opt-in enables
+    // full live GLB without making every mobile visitor compile WebGL shaders.
+    if(isMobile&&!mobile3DRequested){setStatus('fallback');return;}
 
     const gl=canvas.getContext('webgl', {alpha:true,antialias:true,powerPreference:'low-power',premultipliedAlpha:false});
     if(!gl){setStatus('fallback');return;}
@@ -259,7 +266,7 @@ export default function OrbitalCore() {
       for(const part of parts){gl.deleteBuffer(part.positions);gl.deleteBuffer(part.normals);gl.deleteBuffer(part.indices);}
       if(p)gl.deleteProgram(p);
     };
-  },[]);
+  },[mobile3DRequested]);
 
   return (
     <div className={'rv2-world rv2-world3d'+(status==='fallback'&&posterReady?' rv2-hasStill':'')} ref={regionRef} aria-label="Reylix Orbital Core: three rotating chrome rings around a luminous blue crystalline cube">
@@ -292,7 +299,9 @@ export default function OrbitalCore() {
       )}
       <div className="rv2-pedestal" aria-hidden="true"/>
       <div className="rv2-visualControls">
-        <span>{status==='interactive'?'LIVE 3D / GLB':status==='fallback'?'LIGHTWEIGHT VISUAL':'LOADING 3D'}</span>
+        <span>{status==='interactive'?'LIVE 3D / GLB':status==='fallback'?'CINEMATIC VISUAL':'LOADING 3D'}</span>
+        {status==='fallback'&&mobile3DAllowed&&!mobile3DRequested&&
+          <button type="button" onClick={()=>{setStatus('loading');setMobile3DRequested(true);}}>Enable interactive 3D</button>}
         {status==='interactive'&&<button type="button" onClick={()=>{setMotion(prev=>!prev);}} aria-pressed={motion}>{motion?'Pause motion':'Play motion'}</button>}
       </div>
     </div>

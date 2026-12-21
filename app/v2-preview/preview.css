@@ -89,3 +89,11 @@
  .rv2-mobileMenu nav a:hover,.rv2-mobileMenu nav a:focus-visible{background:#1b3057}
 }
 @media(max-width:640px){.rv2-nav{gap:10px}.rv2-outlineLink{padding:9px 10px}.rv2-mobileMenu nav{top:calc(100% + 9px)}}
+
+/* V8: WCAG AA contrast corrections on light industry cards. Other dark sections retain original palette. */
+.rv2 .rv2-sectionLight .rv2-sectionLabel {color:#244f88!important;}
+.rv2 .rv2-sectionLight .rv2-industry:not(.rv2-featured) .rv2-index {color:#315d97;}
+@media(max-width:900px){
+  .rv2-world3d .rv2-visualControls {right:3%;bottom:3%;gap:8px;}
+  .rv2-world3d .rv2-visualControls button {min-height:44px;padding:9px 13px;}
+}
