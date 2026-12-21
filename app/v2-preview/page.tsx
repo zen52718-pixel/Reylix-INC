@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import OrbitalCore from './OrbitalCore';
 import { VERTICALS, INFRASTRUCTURE, STAGES } from '@/components/marketing/content';
 import './preview.css';
 
@@ -44,18 +45,7 @@ export default function V2Preview() {
             </div>
             <p className="rv2-proofline">A CONNECTED SYSTEM FOR SUSTAINABLE GROWTH</p>
           </div>
-          <div className="rv2-world" role="img" aria-label="Luxury orbital sculpture: three metallic rings surrounding an illuminated blue crystal core">
-            <div className="rv2-spotlight" />
-            <div className="rv2-orbitSet">
-              <div className="rv2-metalRing rv2-ringOne" />
-              <div className="rv2-metalRing rv2-ringTwo" />
-              <div className="rv2-metalRing rv2-ringThree" />
-              <div className="rv2-energy" />
-              <div className="rv2-cube"><span>R</span></div>
-            </div>
-            <div className="rv2-pedestal" />
-            <small className="rv2-conceptNotice">CONCEPT VIEW · WEBGL ASSET IN DEVELOPMENT</small>
-          </div>
+          <OrbitalCore />
           <a href="#journey" className="rv2-scrollLink">SCROLL TO EXPLORE ↓</a>
         </section>
         <section className="rv2-section rv2-sectionDark" id="journey">
