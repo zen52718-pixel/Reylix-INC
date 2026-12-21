@@ -31,6 +31,18 @@ export default function V2Preview() {
             <Link href="/about">About</Link>
           </nav>
           <Link href="/contact" className="rv2-outlineLink">Contact Reylix ↗</Link>
+          <details className="rv2-mobileMenu">
+            <summary aria-label="Open preview navigation"><span aria-hidden="true">☰</span></summary>
+            <nav aria-label="Mobile preview navigation">
+              <a href="#solutions">Industries</a>
+              <a href="#capabilities">Services</a>
+              <a href="#journey">How It Works</a>
+              <Link href="/for-clients">For Clients</Link>
+              <Link href="/for-publishers">For Publishers</Link>
+              <Link href="/about">About</Link>
+              <Link href="/contact">Contact</Link>
+            </nav>
+          </details>
         </div>
       </header>
       <main>

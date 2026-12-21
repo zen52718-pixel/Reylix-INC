@@ -74,3 +74,18 @@
 @media(prefers-reduced-motion:reduce) {
   .rv2-world3d .rv2-cinematicStill {transition:none;}
 }
+
+/* V7: accessible mobile navigation without additional JS or runtime dependencies. */
+.rv2-mobileMenu{display:none}
+.rv2 a:focus-visible,.rv2 summary:focus-visible{outline:2px solid #b9d8ff;outline-offset:4px}
+@media(max-width:900px){
+ .rv2-nav{position:relative}
+ .rv2-mobileMenu{display:block;position:relative;z-index:50;flex-shrink:0}
+ .rv2-mobileMenu summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;border:1px solid rgba(220,232,255,.4);border-radius:12px;background:rgba(13,24,47,.88);font-size:23px;color:#edf4ff;line-height:1}
+ .rv2-mobileMenu summary::-webkit-details-marker{display:none}
+ .rv2-mobileMenu[open] summary{background:#172d56;border-color:#8bb9ff}
+ .rv2-mobileMenu nav{position:absolute;top:calc(100% + 13px);right:0;width:min(310px,calc(100vw - 36px));padding:12px;background:#0b162b;border:1px solid rgba(173,200,255,.26);box-shadow:0 20px 65px rgba(0,0,0,.52);border-radius:15px;display:flex;flex-direction:column;gap:0;z-index:60}
+ .rv2-mobileMenu nav a{display:block;color:#e0e9fa;padding:11px 15px;border-radius:9px;font-size:14px;font-weight:560}
+ .rv2-mobileMenu nav a:hover,.rv2-mobileMenu nav a:focus-visible{background:#1b3057}
+}
+@media(max-width:640px){.rv2-nav{gap:10px}.rv2-outlineLink{padding:9px 10px}.rv2-mobileMenu nav{top:calc(100% + 9px)}}
