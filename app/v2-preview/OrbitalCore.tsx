@@ -21,7 +21,7 @@ type Status = 'loading' | 'interactive' | 'fallback';
 const matIdentity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const matMul = (a: Float32Array, b: Float32Array) => {
   const out = new Float32Array(16);
-  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) out[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) out[c * 4 + r] = (out[c * 4 + r] ?? 0) + (a[k * 4 + r] ?? 0) * (b[c * 4 + k] ?? 0);
   return out;
 };
 const translate = (x: number, y: number, z: number) => { const m = matIdentity(); m[12] = x; m[13] = y; m[14] = z; return m; };
@@ -33,7 +33,7 @@ const perspective = (fov: number, aspect: number, near: number, far: number) => 
   return o;
 };
 function fromQuaternion(q: number[] | undefined, pos: number[] | undefined) {
-  const [x, y, z, w] = q ?? [0, 0, 0, 1];
+  const x=q?.[0] ?? 0, y=q?.[1] ?? 0, z=q?.[2] ?? 0, w=q?.[3] ?? 1;
   const m = new Float32Array([
     1-2*(y*y+z*z), 2*(x*y+z*w), 2*(x*z-y*w),0,
     2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,
