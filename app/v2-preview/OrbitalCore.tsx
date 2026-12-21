@@ -143,6 +143,8 @@ export default function OrbitalCore() {
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const regionRef=useRef<HTMLDivElement>(null);
   const [status,setStatus]=useState<Status>('loading');
+  const [posterReady,setPosterReady]=useState(false);
+  const [posterFailed,setPosterFailed]=useState(false);
   const [motion,setMotion]=useState(true);
   const motionRef=useRef(true);
   useEffect(()=>{motionRef.current=motion;},[motion]);
@@ -260,10 +262,25 @@ export default function OrbitalCore() {
   },[]);
 
   return (
-    <div className="rv2-world rv2-world3d" ref={regionRef} aria-label="Reylix Orbital Core: three rotating chrome rings around a luminous blue crystalline cube">
+    <div className={'rv2-world rv2-world3d'+(status==='fallback'&&posterReady?' rv2-hasStill':'')} ref={regionRef} aria-label="Reylix Orbital Core: three rotating chrome rings around a luminous blue crystalline cube">
       <div className="rv2-spotlight" aria-hidden="true"/>
       <canvas aria-hidden="true" className={'rv2-realCanvas '+(status==='interactive'?'rv2-activeCanvas':'')} ref={canvasRef}/>
-      {status!=='interactive'&&(
+      {status==='fallback' && !posterFailed && (
+        // Generated 2K Higgsfield still: only requested when real WebGL is unavailable,
+        // data-saving/reduced-motion is enabled, or the GLB could not render.
+        // If CDN fails, keep the built-in CSS orbital fallback fully functional.
+        <img
+          className={'rv2-cinematicStill '+(posterReady?'rv2-cinematicReady':'')}
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_3LuYisgj454pzimbzcd8bJQQHWe/hf_20261221_222616_fca982ca-40d6-42f1-be5a-f6d409bbc18d.c868a12a87135d67104f1cff6d24334a00b955b5e1f5f779e435af6e2b8156e0.png"
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onLoad={()=>setPosterReady(true)}
+          onError={()=>setPosterFailed(true)}
+        />
+      )}
+      {status!=='interactive' && !posterReady && (
         <div className="rv2-orbitSet" aria-hidden="true">
           <div className="rv2-metalRing rv2-ringOne"/><div className="rv2-metalRing rv2-ringTwo"/>
           <div className="rv2-metalRing rv2-ringThree"/><div className="rv2-energy"/>
