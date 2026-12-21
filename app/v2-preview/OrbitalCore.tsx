@@ -268,17 +268,20 @@ export default function OrbitalCore() {
       {status==='fallback' && !posterFailed && (
         // Generated 2K Higgsfield still: only requested when real WebGL is unavailable,
         // data-saving/reduced-motion is enabled, or the GLB could not render.
-        // If CDN fails, keep the built-in CSS orbital fallback fully functional.
-        <img
+        // If a local image fails, keep the built-in CSS orbital fallback fully functional.
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/reylix-v2/cinematic-mobile.webp" />
+          <img
           className={'rv2-cinematicStill '+(posterReady?'rv2-cinematicReady':'')}
-          src="https://d8j0ntlcm91z4.cloudfront.net/user_3LuYisgj454pzimbzcd8bJQQHWe/hf_20261221_222616_fca982ca-40d6-42f1-be5a-f6d409bbc18d.c868a12a87135d67104f1cff6d24334a00b955b5e1f5f779e435af6e2b8156e0.png"
+          src="/reylix-v2/cinematic-desktop.webp"
           alt=""
           loading="eager"
           decoding="async"
           draggable={false}
           onLoad={()=>setPosterReady(true)}
           onError={()=>setPosterFailed(true)}
-        />
+          />
+        </picture>
       )}
       {status!=='interactive' && !posterReady && (
         <div className="rv2-orbitSet" aria-hidden="true">
