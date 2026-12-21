@@ -43,7 +43,7 @@ function fromQuaternion(q: number[] | undefined, pos: number[] | undefined) {
   return m;
 }
 const vShader = "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uViewProjection,uModel;varying vec3 vNormal,vWorld;void main(){vec4 p=uModel*vec4(aPosition,1.);vWorld=p.xyz;vNormal=mat3(uModel)*aNormal;gl_Position=uViewProjection*p;}";
-const fShader = String.raw\`
+const fShader = String.raw`
 precision highp float;
 varying vec3 vNormal, vWorld;
 uniform vec3 uColor, uEmission, uCamera;
@@ -93,7 +93,7 @@ void main(){
  color=pow(color,vec3(.87));
  gl_FragColor=vec4(color,uAlpha);
 }
-\`;
+`;
 
 function parseGlb(buffer: ArrayBuffer, gl: WebGLRenderingContext): ModelPart[] {
   const dv = new DataView(buffer);
