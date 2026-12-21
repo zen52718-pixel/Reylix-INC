@@ -95,7 +95,7 @@ export default function V2Preview() {
         </section>
         <section className="rv2-section rv2-outro">
           <div className="rv2-wrap">
-            <p className="rv2-sectionLabel">04 / LET'S CONNECT</p>
+            <p className="rv2-sectionLabel">04 / LET&apos;S CONNECT</p>
             <h2>Your next customer<br /><em>starts with a better system.</em></h2>
             <p className="rv2-lead">Client acquisition, publishing partnerships and full-funnel technology under one roof.</p>
             <div className="rv2-actions">
