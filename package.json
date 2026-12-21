@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "predev": "node scripts/generate-reylix-v2-glb.mjs",
+    "prebuild": "node scripts/generate-reylix-v2-glb.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",

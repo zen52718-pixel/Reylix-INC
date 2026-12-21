@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { CONSENT_CONTACT, INDUSTRY_OPTIONS } from '@/components/marketing/content';
+import { useEffect, useRef, useState } from 'react';
+import { CONSENT_CONTACT, INDUSTRY_OPTIONS, INFRASTRUCTURE } from '@/components/marketing/content';
 import {
   ConsentField,
   FormError,
@@ -26,6 +26,25 @@ type Status = 'idle' | 'sending' | 'sent';
 export function ContactForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    // Only allow canonical public industry/capability names from the marketing source
+    // of truth. These values prefill visible fields; no server trust or consent changes.
+    const params = new URLSearchParams(window.location.search);
+    const industry = params.get('industry');
+    const goal = params.get('goal');
+    const form = formRef.current;
+    if (!form) return;
+    if (industry && INDUSTRY_OPTIONS.includes(industry)) {
+      const field = form.elements.namedItem('industry');
+      if (field instanceof HTMLSelectElement) field.value = industry;
+    }
+    if (goal && INFRASTRUCTURE.some((service) => service.name === goal)) {
+      const field = form.elements.namedItem('goal');
+      if (field instanceof HTMLInputElement) field.value = `Explore ${goal} solutions`;
+    }
+  }, []);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,7 +105,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="relative grid gap-5 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={onSubmit} className="relative grid gap-5 sm:grid-cols-2">
       <Honeypot name="hp" />
 
       <TextField label="Full Name" name="name" required autoComplete="name" />
