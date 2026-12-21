@@ -43,7 +43,57 @@ function fromQuaternion(q: number[] | undefined, pos: number[] | undefined) {
   return m;
 }
 const vShader = "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uViewProjection,uModel;varying vec3 vNormal,vWorld;void main(){vec4 p=uModel*vec4(aPosition,1.);vWorld=p.xyz;vNormal=mat3(uModel)*aNormal;gl_Position=uViewProjection*p;}";
-const fShader = "precision mediump float;varying vec3 vNormal,vWorld;uniform vec3 uColor,uEmission,uCamera;uniform float uMetal,uAlpha;void main(){vec3 n=normalize(vNormal),v=normalize(uCamera-vWorld);vec3 light=normalize(vec3(-.48,.75,.72));vec3 light2=normalize(vec3(.82,.42,-.25));float diffuse=max(dot(n,light),0.);float spec=pow(max(dot(reflect(-light,n),v),0.),38.);float spec2=pow(max(dot(reflect(-light2,n),v),0.),80.);float rim=pow(1.-max(dot(n,v),0.),2.7);float sheen=pow(max(0.,1.-abs(n.x*.76+n.y*.29-.04)),8.);vec3 metallic=vec3(.24,.36,.57)+vec3(.57,.67,.80)*sheen+vec3(.23,.38,.75)*rim;vec3 base=mix(uColor*(.38+.7*diffuse),metallic*uColor*1.55,uMetal);base+=vec3(1.,.96,.89)*spec*.7+vec3(.22,.52,1.)*spec2*.34+vec3(.13,.38,1.)*rim*.48+uEmission;gl_FragColor=vec4(base,uAlpha);}";
+const fShader = String.raw\`
+precision highp float;
+varying vec3 vNormal, vWorld;
+uniform vec3 uColor, uEmission, uCamera;
+uniform float uMetal, uAlpha, uTime;
+float sat(float x){return clamp(x,0.0,1.0);}
+vec3 environment(vec3 r){
+  // Studio-style environment reflections without textures or network downloads.
+  float upward=sat(r.y*.5+.5);
+  vec3 dark=mix(vec3(.012,.027,.064),vec3(.13,.18,.28),upward);
+  float softBank=pow(sat(dot(r,normalize(vec3(-.54,.78,.39)))),22.0);
+  float backBank=pow(sat(dot(r,normalize(vec3(.69,.39,-.43)))),16.0);
+  float longBank=exp(-pow((r.x+.29)/.14,2.0))*smoothstep(-.27,.48,r.y);
+  float coolBank=exp(-pow((r.x-.54)/.12,2.0))*smoothstep(-.50,.25,r.y);
+  float horizon=exp(-pow((r.y-.06)/.12,2.0))*.28;
+  return dark+vec3(1.24,1.32,1.45)*softBank
+    +vec3(.67,.82,1.18)*backBank
+    +vec3(.82,.93,1.08)*longBank*.63
+    +vec3(.11,.34,1.02)*coolBank*.67
+    +vec3(.12,.24,.48)*horizon;
+}
+void main(){
+ vec3 n=normalize(vNormal);
+ vec3 v=normalize(uCamera-vWorld);
+ vec3 reflected=normalize(reflect(-v,n));
+ vec3 key=normalize(vec3(-.48,.75,.72));
+ vec3 fill=normalize(vec3(.72,.19,-.47));
+ float diffuse=max(dot(n,key),0.0);
+ float narrow=pow(max(dot(reflect(-key,n),v),0.0),88.0);
+ float broad=pow(max(dot(reflect(-fill,n),v),0.0),24.0);
+ float rim=pow(1.0-max(dot(n,v),0.0),3.2);
+ float metal=sat(uMetal);
+ float glass=1.0-step(.95,uAlpha);
+ vec3 env=environment(reflected);
+ vec3 diffuseColor=uColor*(.32+.77*diffuse);
+ // Chrome: dark gunmetal structure with directional silver studio reflections.
+ vec3 chrome=(vec3(.15,.20,.30)+env*1.16)*mix(vec3(.81,.89,1.05),uColor*.88+.22,.42);
+ chrome+=vec3(1.32,1.28,1.18)*narrow*.83+vec3(.29,.47,.99)*broad*.27;
+ vec3 color=mix(diffuseColor,chrome,metal);
+ // Crystal: transparent midnight interior, saturated glass edges, illuminated core.
+ vec3 crystal=vec3(.015,.095,.37)+env*.52+vec3(.14,.43,1.15)*rim*2.1;
+ crystal+=vec3(.55,.76,1.0)*narrow*.72+uColor*.23;
+ color=mix(color,crystal,glass*.83);
+ color+=uEmission*(.9+.1*sin(uTime*1.1));
+ color+=vec3(.06,.17,.52)*rim*(.35+glass*.6);
+ // Simple, monotonic tone-mapping avoids clipping bright reflections.
+ color=color/(vec3(.81)+color);
+ color=pow(color,vec3(.87));
+ gl_FragColor=vec4(color,uAlpha);
+}
+\`;
 
 function parseGlb(buffer: ArrayBuffer, gl: WebGLRenderingContext): ModelPart[] {
   const dv = new DataView(buffer);
@@ -138,7 +188,8 @@ export default function OrbitalCore() {
       emit:gl.getUniformLocation(p,'uEmission'),
       eye:gl.getUniformLocation(p,'uCamera'),
       metal:gl.getUniformLocation(p,'uMetal'),
-      alpha:gl.getUniformLocation(p,'uAlpha')
+      alpha:gl.getUniformLocation(p,'uAlpha'),
+      time:gl.getUniformLocation(p,'uTime')
     };
     const pointer=(event:PointerEvent)=>{
       const rect=region.getBoundingClientRect();
@@ -165,6 +216,7 @@ export default function OrbitalCore() {
       const zoom=window.innerWidth<760?11.1:9.5;
       const eye:[number,number,number]=[0,.25,zoom];
       gl.uniform3fv(U.eye,eye);
+      gl.uniform1f(U.time,now*.001);
       const view=matMul(translate(0,.45,-zoom),matMul(rotateY(draggingX*.14),rotateX(draggingY*.08)));
       gl.uniformMatrix4fv(U.vp,false,matMul(perspective(.70,w/h,.1,100),view));
       const base=rotateY(rotation);
