@@ -171,6 +171,17 @@ export default function OrbitalCore() {
 
     const gl=canvas.getContext('webgl', {alpha:true,antialias:true,powerPreference:'low-power',premultipliedAlpha:false});
     if(!gl){setStatus('fallback');return;}
+    // Software WebGL (SwiftShader/llvmpipe) can monopolize a low-end CPU for
+    // seconds while compiling shaders. Preserve the high-quality still instead.
+    // Hardware-accelerated browsers continue to receive the full interactive model.
+    const rendererInfo=gl.getExtension('WEBGL_debug_renderer_info');
+    const rendererName=rendererInfo
+      ? String(gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL)??'')
+      : '';
+    if(/swiftshader|llvmpipe|softpipe|software renderer/i.test(rendererName)){
+      setStatus('fallback');
+      return;
+    }
 
     let program:WebGLProgram|null=null;
     const compile=(type:number,source:string)=>{
@@ -211,7 +222,9 @@ export default function OrbitalCore() {
     const render=(now:number)=>{
       frame=requestAnimationFrame(render);
       if(disposed||!visible||document.hidden||!motionRef.current)return;
-      if(window.innerWidth<760 && now-last<33)return;
+      // The sculpture rotates slowly; 30fps desktop / 24fps mobile is visually
+      // smooth while reducing GPU draws, battery usage and main-thread overhead.
+      if(last && now-last<(window.innerWidth<760?42:33))return;
       const delta=last?Math.min((now-last)/1000,.05):0;
       last=now;rotation+=delta*.08;
       const b=canvas.getBoundingClientRect();
@@ -269,12 +282,12 @@ export default function OrbitalCore() {
   },[mobile3DRequested]);
 
   return (
-    <div className={'rv2-world rv2-world3d'+(status==='fallback'&&posterReady?' rv2-hasStill':'')} ref={regionRef} aria-label="Reylix Orbital Core: three rotating chrome rings around a luminous blue crystalline cube">
+    <div className={'rv2-world rv2-world3d'+(status!=='interactive'&&posterReady?' rv2-hasStill':'')} ref={regionRef} aria-label="Reylix Orbital Core: three rotating chrome rings around a luminous blue crystalline cube">
       <div className="rv2-spotlight" aria-hidden="true"/>
       <canvas aria-hidden="true" className={'rv2-realCanvas '+(status==='interactive'?'rv2-activeCanvas':'')} ref={canvasRef}/>
-      {status==='fallback' && !posterFailed && (
-        // Generated 2K Higgsfield still: only requested when real WebGL is unavailable,
-        // data-saving/reduced-motion is enabled, or the GLB could not render.
+      {status!=='interactive' && !posterFailed && (
+        // Load the 2K-source local WebP immediately as a visual base. The live 3D
+        // replaces it once ready, with no low-quality orbital flash on desktop.
         // If a local image fails, keep the built-in CSS orbital fallback fully functional.
         <picture>
           <source media="(max-width: 640px)" srcSet="/reylix-v2/cinematic-mobile.webp" />
