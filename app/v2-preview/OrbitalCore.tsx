@@ -52,7 +52,7 @@ float sat(float x){return clamp(x,0.0,1.0);}
 vec3 environment(vec3 r){
   // Studio-style environment reflections without textures or network downloads.
   float upward=sat(r.y*.5+.5);
-  vec3 dark=mix(vec3(.012,.027,.064),vec3(.13,.18,.28),upward);
+  vec3 dark=mix(vec3(.003,.008,.021),vec3(.025,.041,.085),upward);
   float softBank=pow(sat(dot(r,normalize(vec3(-.54,.78,.39)))),22.0);
   float backBank=pow(sat(dot(r,normalize(vec3(.69,.39,-.43)))),16.0);
   float longBank=exp(-pow((r.x+.29)/.14,2.0))*smoothstep(-.27,.48,r.y);
@@ -60,8 +60,8 @@ vec3 environment(vec3 r){
   float horizon=exp(-pow((r.y-.06)/.12,2.0))*.28;
   return dark+vec3(1.24,1.32,1.45)*softBank
     +vec3(.67,.82,1.18)*backBank
-    +vec3(.82,.93,1.08)*longBank*.63
-    +vec3(.11,.34,1.02)*coolBank*.67
+    +vec3(1.2,1.32,1.52)*longBank*.85
+    +vec3(.06,.29,1.19)*coolBank*.98
     +vec3(.12,.24,.48)*horizon;
 }
 void main(){
@@ -79,18 +79,18 @@ void main(){
  vec3 env=environment(reflected);
  vec3 diffuseColor=uColor*(.32+.77*diffuse);
  // Chrome: dark gunmetal structure with directional silver studio reflections.
- vec3 chrome=(vec3(.15,.20,.30)+env*1.16)*mix(vec3(.81,.89,1.05),uColor*.88+.22,.42);
- chrome+=vec3(1.32,1.28,1.18)*narrow*.83+vec3(.29,.47,.99)*broad*.27;
+ vec3 chrome=(vec3(.012,.021,.041)+env*.83)*mix(vec3(.71,.84,1.04),uColor*.65+.18,.30);
+ chrome+=vec3(1.63,1.69,1.67)*narrow*1.15+vec3(.19,.38,1.12)*broad*.36;
  vec3 color=mix(diffuseColor,chrome,metal);
  // Crystal: transparent midnight interior, saturated glass edges, illuminated core.
- vec3 crystal=vec3(.015,.095,.37)+env*.52+vec3(.14,.43,1.15)*rim*2.1;
+ vec3 crystal=vec3(.003,.026,.24)+env*.36+vec3(.04,.29,1.65)*rim*2.1;
  crystal+=vec3(.55,.76,1.0)*narrow*.72+uColor*.23;
  color=mix(color,crystal,glass*.83);
  color+=uEmission*(.9+.1*sin(uTime*1.1));
  color+=vec3(.06,.17,.52)*rim*(.35+glass*.6);
  // Simple, monotonic tone-mapping avoids clipping bright reflections.
- color=color/(vec3(.81)+color);
- color=pow(color,vec3(.87));
+ color=color/(vec3(1.04)+color);
+ color=pow(color,vec3(1.02));
  gl_FragColor=vec4(color,uAlpha);
 }
 `;
