@@ -84,7 +84,10 @@ export default function V2Preview() {
                 <article key={v.slug} className={'rv2-industry '+((v.slug==='legal'||v.slug==='real-estate')?'rv2-featured':'')}>
                   <span className="rv2-index">{String(i+1).padStart(2,'0')} / 05</span>
                   <h3>{v.name}</h3><p>{v.detail}</p>
-                  <Link href="/products">Explore solutions ↗</Link>
+                  <div className="rv2-cardActions">
+                    <Link href={`/products#${v.slug}`}>Explore services ↗</Link>
+                    <Link className="rv2-actionAccent" href={`/contact?industry=${encodeURIComponent(v.name)}`}>Discuss a project ↗</Link>
+                  </div>
                 </article>
               ))}
             </div>
@@ -100,6 +103,7 @@ export default function V2Preview() {
                 <article key={cap.name} className="rv2-capability">
                   <span className="rv2-index">{String(i+1).padStart(2,'0')}</span>
                   <h3>{cap.name}</h3><p>{cap.body}</p>
+                  <Link className="rv2-capabilityAction" href={`/contact?goal=${encodeURIComponent(cap.name)}`}>Discuss this service ↗</Link>
                 </article>
               ))}
             </div>
@@ -109,10 +113,10 @@ export default function V2Preview() {
           <div className="rv2-wrap">
             <p className="rv2-sectionLabel">04 / LET&apos;S CONNECT</p>
             <h2>Your next customer<br /><em>starts with a better system.</em></h2>
-            <p className="rv2-lead">Client acquisition, publishing partnerships and full-funnel technology under one roof.</p>
+            <p className="rv2-lead">Tell us what you want to build. We’ll connect your inquiry to the right team, whether you need acquisition, automation, websites or sales systems.</p>
             <div className="rv2-actions">
-              <Link href="/products" className="rv2-button rv2-primary">All Products &amp; Services ↗</Link>
-              <Link href="/for-publishers" className="rv2-button rv2-secondary">Publisher Partnerships ↗</Link>
+              <Link href="/contact" className="rv2-button rv2-primary">Discuss Your Project ↗</Link>
+              <Link href="/become-a-partner" className="rv2-button rv2-secondary">Become a Publisher ↗</Link>
             </div>
           </div>
         </section>
