@@ -1,18 +1,5 @@
-import { SiteFooter } from '@/components/marketing/SiteFooter';
-import { SiteHeader } from '@/components/marketing/SiteHeader';
-
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-brand focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
-      >
-        Skip to content
-      </a>
-      <SiteHeader />
-      <main id="main">{children}</main>
-      <SiteFooter />
-    </>
-  );
+import { SiteMotion } from '@/components/reylix2/SiteMotion';
+import { ChromeHeader,ChromeFooter } from '@/components/reylix2/Chrome';
+export default function MarketingLayout({children}:{children:React.ReactNode}){
+ return <div className='ry2'><div className='ry2-site-progress' aria-hidden='true'/><SiteMotion/><a className='ry2-skip' href='#main'>Skip to content</a><ChromeHeader/><main id='main'>{children}</main><ChromeFooter/></div>;
 }

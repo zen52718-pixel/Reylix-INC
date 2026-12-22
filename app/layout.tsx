@@ -3,6 +3,9 @@ import { siteUrl } from '@/components/marketing/content';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { graph, organizationSchema, websiteSchema } from '@/components/marketing/seo';
 import './globals.css';
+import './v2-global.css';
+import './v2-master.css';
+import './v2-preview/preview.css';
 
 /**
  * No webfont is loaded. The handoff specifies the system sans stack as the intentional
@@ -35,7 +38,9 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-  robots: { index: true, follow: true },
+  robots: true
+    ? { index: false, follow: false, nocache: true }
+    : { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { siteUrl } from '@/components/marketing/content';
+import { siteUrl,VERTICALS } from '@/components/marketing/content';
 
 /**
  * Public, indexable pages. Privacy and terms are excluded while they are placeholders and
@@ -19,6 +19,7 @@ import { siteUrl } from '@/components/marketing/content';
 const ROUTES = [
   '',
   '/products',
+  '/industries',
   '/for-clients',
   '/for-publishers',
   '/about',
@@ -28,5 +29,5 @@ const ROUTES = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  return ROUTES.map((path) => ({ url: `${base}${path}` }));
+  return [...ROUTES.map((path) => ({ url: `${base}${path}` })),...VERTICALS.map((v)=>({url:`${base}/industries/${v.slug}`}))];
 }

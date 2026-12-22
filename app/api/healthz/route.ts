@@ -13,6 +13,8 @@ export function GET() {
     status: 'ok',
     service: 'reylix',
     storageBackend: getStorageBackend(),
+    // Configuration only; does not imply a successful database connection.
+    inquiryBackend: process.env.INQUIRY_STORAGE_BACKEND === 'mysql' ? 'mysql' : 'memory',
     time: new Date().toISOString(),
   });
 }

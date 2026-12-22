@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CONSENT_CONTACT } from '@/components/marketing/content';
 import { errorResponse, jsonError, jsonOk } from '@/src/lib/http';
 import { clientIp, publicFormLimiter } from '@/src/lib/public-guard';
+import { assertProductionInquiryReady } from '@/src/lib/inquiry-release-guard';
 import { getServices } from '@/src/services';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,7 @@ const ContactSchema = z.object({
   message: z.string().trim().max(4000).optional(),
   // TCPA-style consent. Refused rather than silently ignored when absent.
   consent: z.literal(true, {
-    errorMap: () => ({ message: 'Consent is required before we can contact you' }),
+    error: 'Consent is required before we can contact you',
   }),
   /**
    * The visitor's real website. This used to be the honeypot's name — until the design
@@ -64,6 +65,10 @@ export async function POST(request: NextRequest) {
     const input = parsed.data;
     // Silently accept the honeypot so a bot gets no signal that it was detected.
     if (input.hp) return jsonOk({ received: true });
+
+    // Production must never acknowledge an inquiry without durable storage and mail routing.
+    // Never fall back silently to in-memory persistence or logging-only notifications.
+    assertProductionInquiryReady();
 
     const inquiry = await getServices().inquiries.create({
       // Fixed by the endpoint, never by the payload: this route accepts

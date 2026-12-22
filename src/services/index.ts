@@ -6,6 +6,7 @@
  */
 import { allowedRedirectHosts, loadEnv, redirectBaseUrl } from '@/src/config/env';
 import { getRepositories } from '@/src/repositories';
+import { MySqlInquiryRepo, hostingerMySqlPool } from '@/src/repositories/mysql/MySqlInquiryRepo';
 import { AttributionService } from '@/src/services/AttributionService';
 import { AuditService } from '@/src/services/AuditService';
 import { CampaignService } from '@/src/services/CampaignService';
@@ -98,7 +99,12 @@ export function getServices(): Services {
         audit,
       ),
       payouts: new PayoutService(repos.leads, repos.payouts, repos.commissions, audit),
-      inquiries: new InquiryService(repos.inquiries, notifier),
+      inquiries: new InquiryService(
+        env.INQUIRY_STORAGE_BACKEND === 'mysql'
+          ? new MySqlInquiryRepo(hostingerMySqlPool(env.DATABASE_URL!))
+          : repos.inquiries,
+        notifier,
+      ),
     };
   }
   return services;

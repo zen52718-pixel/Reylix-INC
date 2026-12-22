@@ -1,33 +1,12 @@
-import { Container } from '@/components/marketing/primitives';
-
+import { PageIntro } from '@/components/reylix2/Chrome';
 const YEAR = new Date().getFullYear();
-
-/**
- * Shared shell for the two legal pages: a single 720px column of H2 + paragraph sections.
- * Both pages have identical structure, so it lives in one place and cannot drift.
- */
-export function LegalPage({
-  title,
-  sections,
-}: {
-  title: string;
-  sections: readonly [string, string][];
-}) {
-  return (
-    <section className="section bg-white pt-[72px]">
-      <Container className="max-w-[720px]">
-        <h1 className="text-[clamp(30px,4.5vw,44px)] leading-[1.1]">{title}</h1>
-        <p className="mt-3 text-sm text-muted">Last updated {YEAR}</p>
-
-        <div className="mt-10 flex flex-col gap-8">
-          {sections.map(([heading, body]) => (
-            <div key={heading}>
-              <h2 className="text-[19px]">{heading}</h2>
-              <p className="mt-2.5 text-base leading-[1.7]">{body}</p>
-            </div>
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
+/** Consistent presentation only; approved legal copy stays verbatim. */
+export function LegalPage({title,sections}:{title:string;sections:readonly [string,string][]}) {
+  return <>
+    <PageIntro index="08" label="LEGAL & TRANSPARENCY" title={title} description="Clear information about how the Reylix website works, how we process enquiries, and the terms that apply."/>
+    <section className="ry2-section ry2-legal-area"><div className="ry2-container ry2-legal-layout">
+      <aside className="ry2-legal-aside"><span>REYLIX INC / DOCUMENTS</span><p>Last updated {YEAR}</p><nav aria-label="On this page">{sections.map(([heading],i)=><a key={heading} href={`#legal-section-${i+1}`}>{String(i+1).padStart(2,'0')} / {heading}</a>)}</nav></aside>
+      <div className="ry2-legal-content">{sections.map(([heading,body],i)=><article id={`legal-section-${i+1}`} key={heading}><span>{String(i+1).padStart(2,'0')} / {title.toUpperCase()}</span><h2>{heading}</h2><p>{body}</p></article>)}</div>
+    </div></section>
+  </>;
 }

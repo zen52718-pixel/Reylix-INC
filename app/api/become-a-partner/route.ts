@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CONSENT_PARTNER } from '@/components/marketing/content';
 import { errorResponse, jsonError, jsonOk } from '@/src/lib/http';
 import { clientIp, publicFormLimiter } from '@/src/lib/public-guard';
+import { assertProductionInquiryReady } from '@/src/lib/inquiry-release-guard';
 import { getServices } from '@/src/services';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ const PartnerSchema = z.object({
   audienceSize: z.string().trim().max(80).optional(),
   promoDescription: z.string().trim().min(1, 'Tell us how you plan to promote').max(4000),
   consent: z.literal(true, {
-    errorMap: () => ({ message: 'Consent is required before we can contact you' }),
+    error: 'Consent is required before we can contact you',
   }),
   // Honeypot. Not max(0) — see the note in the contact route.
   hp: z.string().optional(),
@@ -59,6 +60,10 @@ export async function POST(request: NextRequest) {
 
     const input = parsed.data;
     if (input.hp) return jsonOk({ received: true });
+
+    // Production must never acknowledge an inquiry without durable storage and mail routing.
+    // Never fall back silently to in-memory persistence or logging-only notifications.
+    assertProductionInquiryReady();
 
     const inquiry = await getServices().inquiries.create({
       // Fixed by the endpoint: partner applications go to the publisher inbox.

@@ -14,6 +14,10 @@ const EnvSchema = z
   .object({
     // storage
     STORAGE_BACKEND: z.enum(STORAGE_BACKENDS).default('memory'),
+    // Separate durable persistence for marketing/contact inquiries on Hostinger MySQL.
+    // Existing operational repositories are not automatically migrated.
+    INQUIRY_STORAGE_BACKEND: z.enum(['memory', 'mysql']).default('memory'),
+    DATABASE_URL: z.string().min(1).optional(),
 
     // Supabase (Postgres + Auth). The URL and anon key are safe to expose to the browser;
     // the service-role key is SERVER-ONLY and must never be prefixed with NEXT_PUBLIC_.
@@ -62,6 +66,15 @@ const EnvSchema = z
     EMAIL_API_ENDPOINT: z.string().url().optional(),
   })
   .superRefine((val, ctx) => {
+    if (val.INQUIRY_STORAGE_BACKEND === 'mysql') {
+      if (!val.DATABASE_URL || !/^mysql:\/\/[^/]+\/[^/]+/.test(val.DATABASE_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['DATABASE_URL'],
+          message: 'Valid Hostinger mysql:// DATABASE_URL is required for mysql inquiry storage',
+        });
+      }
+    }
     if (val.STORAGE_BACKEND === 'supabase') {
       for (const key of [
         'NEXT_PUBLIC_SUPABASE_URL',
