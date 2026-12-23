@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import OrbitalCore from '@/app/v2-preview/OrbitalCore';
+import { Preloader } from './Preloader';
 import { VERTICALS, INFRASTRUCTURE } from '@/components/marketing/content';
 import { Action, Eyebrow } from './Chrome';
 
@@ -13,26 +14,26 @@ const methods = [
 
 export function HomeExperience(){
   return <>
-    <section className="ry2-home-hero ry2-master-hero" aria-labelledby="ry2-master-title">
-      <div className="ry2-master-environment" aria-hidden="true"/>
-      <div className="ry2-master-grain" aria-hidden="true"/>
-      <div className="ry2-master-watermark" aria-hidden="true">R<span>·</span></div>
-      <div className="ry2-container ry2-master-stage">
-        <div className="ry2-master-copy">
-          <div className="ry2-master-eyebrow"><span className="ry2-master-live"/> AN INDEPENDENT TECHNOLOGY & GROWTH STUDIO</div>
-          <h1 id="ry2-master-title"><span className="ry2-h-line">More than</span><span className="ry2-h-line">marketing.</span><span className="ry2-h-line ry2-h-accent">Momentum<span className="ry2-master-dot">.</span></span></h1>
-          <p className="ry2-master-lede">We build the intelligence, software and acquisition systems behind businesses that refuse to stand still.</p>
-          <div className="ry2-master-actions"><Action href="/products">Explore what we build</Action><Link className="ry2-master-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div>
-          <div className="ry2-master-credentials" aria-label="Key areas of expertise"><span>01 / INTELLIGENCE</span><i/><span>02 / ENGINEERING</span><i/><span>03 / GROWTH</span></div>
-        </div>
-        <div className="ry2-master-visual">
-          <div className="ry2-master-scan ry2-master-scan-top" aria-hidden="true"><span>ENGINE / 01</span><span>LIVE INTERACTIVE SYSTEM</span></div>
-          <div className="ry2-master-canvas"><OrbitalCore /></div>
-          <div className="ry2-master-scan ry2-master-scan-bottom" aria-hidden="true"><span>REAL-TIME 3D EXPERIENCE</span><span>DRAG TO EXPLORE <span className="ry2-master-spin">◌</span></span></div>
-          <div className="ry2-master-corner ry2-master-corner-tl" aria-hidden="true"/><div className="ry2-master-corner ry2-master-corner-br" aria-hidden="true"/>
-        </div>
+    <Preloader />
+    <section className="ry2-cine" aria-labelledby="ry2-master-title">
+      <div className="ry2-cine-stage" aria-hidden="true"><OrbitalCore /></div>
+      <div className="ry2-cine-veil" aria-hidden="true"/>
+      <div className="ry2-cine-grain" aria-hidden="true"/>
+      <div className="ry2-cine-frame" aria-hidden="true"><i/><i/><i/><i/></div>
+      <nav className="ry2-cine-index" aria-label="What we work on">
+        <span className="is-on">INTELLIGENCE</span><span>ENGINEERING</span><span>GROWTH</span><span>SYSTEMS</span><span>MOMENTUM</span>
+      </nav>
+      <div className="ry2-cine-copy">
+        <div className="ry2-cine-eyebrow"><b/>AN INDEPENDENT TECHNOLOGY &amp; GROWTH STUDIO</div>
+        <h1 id="ry2-master-title">More than marketing.<br/><em>Momentum.</em></h1>
+        <p className="ry2-cine-lede">We build the intelligence, software and acquisition systems behind businesses that refuse to stand still.</p>
+        <div className="ry2-cine-actions"><Action href="/products">Explore what we build</Action><Link className="ry2-master-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div>
       </div>
-      <div className="ry2-container ry2-master-bottom"><span className="ry2-master-bottom-index">REYLIX INC<span> / CONNECTED GROWTH SYSTEMS</span></span><a href="#approach" className="ry2-master-scroll">EXPLORE THE SYSTEM <span aria-hidden="true">↓</span></a><span>NEW YORK · WORLDWIDE OPERATIONS</span></div>
+      <div className="ry2-cine-bar">
+        <span>REYLIX INC / CONNECTED GROWTH SYSTEMS</span>
+        <a href="#approach">SCROLL TO EXPLORE <i aria-hidden="true">↓</i></a>
+        <span className="ry2-cine-right">NEW YORK · WORLDWIDE OPERATIONS</span>
+      </div>
     </section>
 
     <div className="ry2-master-ticker" aria-label="Technology and growth capabilities"><div className="ry2-master-ticker-track">{['AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES','ACQUISITION SYSTEMS','CONNECTED CRM','AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES'].map((v,i)=><span key={i}><b>✦</b>{v}</span>)}</div></div>

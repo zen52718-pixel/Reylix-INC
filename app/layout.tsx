@@ -5,6 +5,7 @@ import { graph, organizationSchema, websiteSchema } from '@/components/marketing
 import './globals.css';
 import './v2-global.css';
 import './v2-master.css';
+import './v2-cinematic.css';
 import './v2-preview/preview.css';
 
 /**

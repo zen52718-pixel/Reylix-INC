@@ -49,8 +49,8 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   scene.fog = new THREE.FogExp2('#060d19', .027);
   const camera = new THREE.PerspectiveCamera(mobile?38:34,1,.1,80);
   // Pulled back: at the previous distance the outer rings were cropped by the canvas edges.
-  camera.position.set(0, .55, mobile?11.4:10.2);
-  camera.lookAt(0,-.08,0);
+  camera.position.set(0, .62, mobile?14.2:12.6);
+  camera.lookAt(0,-1.22,0);
 
   // Generated studio lighting: chrome and physically based glass are genuinely reflective.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -144,6 +144,27 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   if(ctx){const radial=ctx.createRadialGradient(64,64,1,64,64,64);radial.addColorStop(0,'rgba(34,95,232,0.45)');radial.addColorStop(.36,'rgba(15,52,151,0.16)');radial.addColorStop(1,'rgba(0,20,77,0)');ctx.fillStyle=radial;ctx.fillRect(0,0,128,128)}
   const glowTex=new THREE.CanvasTexture(canvasGrad);
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(6.7,4.0),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.61}));glow.rotation.x=-Math.PI/2;glow.position.y=-2.716;scene.add(glow);
+  // Atmosphere. Full bleed means the scene IS the room, so it needs air in it: a drifting
+  // dust field for depth cues, and a horizon far enough back to read as a place rather than
+  // a backdrop. Neither was worth having while the canvas was a boxed column.
+  const dustN=1400, dustPos=new Float32Array(dustN*3);
+  for(let i=0;i<dustN;i++){
+    const r=4.5+Math.random()*16, a=Math.random()*Math.PI*2;
+    dustPos[i*3]=Math.cos(a)*r*(.6+Math.random()*.7);
+    dustPos[i*3+1]=-3+Math.random()*9.5;
+    dustPos[i*3+2]=-9+Math.random()*13;
+  }
+  const ambientDustGeo=new THREE.BufferGeometry();
+  ambientDustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+  const ambientDust=new THREE.Points(ambientDustGeo,new THREE.PointsMaterial({color:'#8fc4ff',size:.035,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+  scene.add(ambientDust);
+
+  const horizonFade=document.createElement('canvas');horizonFade.width=128;horizonFade.height=128;
+  const hctx=horizonFade.getContext('2d');
+  if(hctx){const hr=hctx.createRadialGradient(64,64,1,64,64,64);hr.addColorStop(0,'rgba(255,255,255,.85)');hr.addColorStop(.45,'rgba(255,255,255,.4)');hr.addColorStop(1,'rgba(255,255,255,0)');hctx.fillStyle=hr;hctx.fillRect(0,0,128,128)}
+  const horizon=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:'#0a1b36',transparent:true,depthWrite:false,opacity:.85,alphaMap:new THREE.CanvasTexture(horizonFade)}));
+  horizon.rotation.x=-Math.PI/2;horizon.position.y=-2.78;scene.add(horizon);
+
   const haze=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.3),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.25}));haze.position.set(0,.15,-3.4);scene.add(haze);
 
   // Deterministic floating sparks with a modest draw cost.
