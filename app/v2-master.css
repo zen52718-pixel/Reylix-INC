@@ -1,5 +1,5 @@
 /* REYLIX 2.0 / ART DIRECTED EXPERIENCE — all-native CSS, progressively enhanced. */
-.ry2{--m-blue:#9bbdfd;--m-ink:#eaf1ff;--m-edge:rgba(152,182,241,.17);background:#050b16;overflow:hidden}
+.ry2{--m-blue:#9bbdfd;--m-ink:#eaf1ff;--m-edge:rgba(152,182,241,.17);background:#050b16;overflow:clip}
 .ry2-container{width:min(100% - 104px,1450px)}
 .ry2-header{position:sticky;top:0;z-index:120;min-height:79px;background:rgba(5,10,20,.90);border-color:rgba(172,199,245,.1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 .ry2-header-inner{min-height:79px}

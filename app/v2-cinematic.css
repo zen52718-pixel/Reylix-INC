@@ -124,3 +124,55 @@
   color:rgba(130,166,226,.045);pointer-events:none;user-select:none;display:flex;align-items:flex-start}
 .ry2-cine-mark span{font-size:.34em;color:rgba(104,150,235,.09);margin-left:.04em}
 @media(max-width:900px){.ry2-cine-mark{right:-8vw;font-size:clamp(190px,56vw,330px)}}
+
+/* ---- pinned hero ------------------------------------------------------------------
+   A tall track with a sticky hero inside it. The page still scrolls natively - keyboard,
+   touch, find-in-page and deep links all keep working - but for the length of the track the
+   hero holds its place while the scroll position drives the scene and the message. */
+.ry2-cine-track{position:relative;height:300svh}
+.ry2-cine{position:sticky;top:0;height:100svh;min-height:0}
+
+.ry2-cine-beats{position:relative;width:100%;display:grid}
+.ry2-cine-beat{grid-area:1/1;display:flex;flex-direction:column;align-items:center;
+  opacity:0;transform:translateY(22px);pointer-events:none;
+  transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+.ry2-cine-beat.is-on{opacity:1;transform:none;pointer-events:auto}
+.ry2-cine-beat h1,.ry2-cine-beat h2{font-size:clamp(38px,5.1vw,78px);line-height:.97;letter-spacing:-.045em;
+  font-weight:700;color:#fff;margin:0;text-wrap:balance}
+.ry2-cine-beat :is(h1,h2) em{font-style:normal;background:linear-gradient(96deg,#cfe6ff,#74a8ff 48%,#a98cff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* beat progress pips, bottom-centre of the copy block */
+.ry2-cine-pips{display:flex;gap:7px;justify-content:center;margin-top:30px}
+.ry2-cine-pips i{width:22px;height:2px;background:rgba(150,180,230,.24);transition:background .4s ease}
+.ry2-cine-pips i.is-on{background:#8db6f5}
+
+/* ---- index as real navigation ------------------------------------------------------ */
+.ry2-cine-index a{text-decoration:none;color:rgba(146,172,214,.38);display:flex;align-items:center;gap:11px;
+  transition:color .4s ease,letter-spacing .4s ease;letter-spacing:.24em}
+.ry2-cine-index a::before{content:'';width:5px;height:5px;background:currentColor;opacity:0;transition:opacity .4s ease}
+.ry2-cine-index a:hover{color:#c3d8f7}
+.ry2-cine-index a.is-on{color:#dce9ff;letter-spacing:.27em}
+.ry2-cine-index a.is-on::before{opacity:1}
+.ry2-cine-index a:focus-visible{outline:2px solid #9cc2ff;outline-offset:5px}
+
+/* ---- sound toggle ------------------------------------------------------------------ */
+.ry2-cine-sound{background:none;border:0;cursor:pointer;font:inherit;letter-spacing:.2em;font-weight:700;
+  color:#8ea8d2;display:inline-flex;align-items:center;gap:9px;transition:color .3s ease}
+.ry2-cine-sound:hover{color:#cfe0ff}
+.ry2-cine-sound i{font-style:normal;color:#5f7aa6;transition:color .3s ease}
+.ry2-cine-sound[aria-pressed="true"]{color:#dbe8ff}
+.ry2-cine-sound[aria-pressed="true"] i{color:#79a8f5}
+.ry2-cine-sound:focus-visible{outline:2px solid #9cc2ff;outline-offset:4px}
+
+@media(max-width:900px){
+  .ry2-cine-track{height:240svh}
+  .ry2-cine-bar>*:not(:nth-child(2)){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .ry2-cine-track{height:auto}
+  .ry2-cine{position:relative}
+  .ry2-cine-beat{opacity:1;transform:none;position:static;pointer-events:auto}
+  .ry2-cine-beats{display:block}
+  .ry2-cine-beat+.ry2-cine-beat{margin-top:46px}
+}

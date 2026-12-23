@@ -1,57 +1,102 @@
 'use client';
 
 import { useEffect } from 'react';
+import { cineAudio } from './CineAudio';
 
 /**
- * The interactions the hero chrome implies but cannot express in CSS alone.
+ * Everything the cinematic hero does that CSS cannot express.
  *
- * Everything here is additive: with the script absent the page still reads and works, the
- * index simply shows its first item and clicks have no ripple.
+ * All of it is additive. With the script absent the page still scrolls, every beat is
+ * readable, the index is a plain list of working anchors, and the sound toggle is inert.
  */
 export function CineMotion() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const index = document.querySelector<HTMLElement>('.ry2-cine-index');
-    const items = index ? [...index.querySelectorAll<HTMLElement>('span')] : [];
-    const cleanups: Array<() => void> = [];
+    const off: Array<() => void> = [];
 
-    // --- the chapter index follows the page ---------------------------------------------
-    if (items.length) {
-      const sections = [...document.querySelectorAll<HTMLElement>('.ry2-cine, section.ry2-section')].slice(0, items.length);
-      if (sections.length > 1) {
-        const mark = (n: number) => items.forEach((el, i) => el.classList.toggle('is-on', i === n));
-        const observer = new IntersectionObserver(entries => {
-          // The section occupying the middle of the viewport wins, not merely the last one
-          // to cross a line - otherwise short sections never take the highlight.
-          let best = -1, bestArea = 0;
-          entries.forEach(e => {
-            const i = sections.indexOf(e.target as HTMLElement);
-            if (i >= 0 && e.intersectionRatio > bestArea) { bestArea = e.intersectionRatio; best = i; }
+    // ---- hero beats follow scroll through the pinned track ---------------------------
+    const track = document.querySelector<HTMLElement>('.ry2-cine-track');
+    const beats = [...document.querySelectorAll<HTMLElement>('.ry2-cine-beat')];
+    if (track && beats.length > 1 && !reduced) {
+      const pips = document.createElement('div');
+      pips.className = 'ry2-cine-pips';
+      pips.setAttribute('aria-hidden', 'true');
+      beats.forEach(() => pips.appendChild(document.createElement('i')));
+      document.querySelector('.ry2-cine-copy')?.insertBefore(pips, document.querySelector('.ry2-cine-actions'));
+      const dots = [...pips.querySelectorAll('i')];
+
+      let current = -1;
+      const apply = () => {
+        const r = track.getBoundingClientRect();
+        const span = Math.max(1, r.height - window.innerHeight);
+        const p = Math.min(0.9999, Math.max(0, -r.top / span));
+        // Hold each beat for its full share rather than cross-fading continuously: a message
+        // that is always half-faded is a message nobody reads.
+        const n = Math.floor(p * beats.length);
+        if (n !== current) {
+          current = n;
+          beats.forEach((b, i) => {
+            b.classList.toggle('is-on', i === n);
+            if (i !== n) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
           });
-          if (best >= 0) mark(best);
-        }, { threshold: [0.12, 0.3, 0.55, 0.8], rootMargin: '-15% 0px -35% 0px' });
-        sections.forEach(s => observer.observe(s));
-        cleanups.push(() => observer.disconnect());
-
-        // Hold the index on screen past the hero so it reads as a spine for the whole page.
-        const onScroll = () => {
-          const pastHero = window.scrollY > window.innerHeight * 0.55;
-          index!.classList.toggle('is-pinned', pastHero);
-          const last = sections[sections.length - 1];
-          const done = last ? last.getBoundingClientRect().bottom < window.innerHeight * 0.4 : false;
-          index!.classList.toggle('is-away', done);
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-        cleanups.push(() => window.removeEventListener('scroll', onScroll));
-      }
+          dots.forEach((d, i) => d.classList.toggle('is-on', i === n));
+          if (cineAudio.isOn()) cineAudio.advance();
+        }
+      };
+      let queued = 0;
+      const onScroll = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; apply(); }); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      apply();
+      off.push(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
     }
 
-    // --- click leaves a mark --------------------------------------------------------------
+    // ---- the index tracks the page and navigates it -----------------------------------
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.ry2-cine-index a')];
+    if (links.length) {
+      const targets = links.map(a => document.querySelector<HTMLElement>(a.getAttribute('href') || ''));
+      const mark = () => {
+        const mid = window.innerHeight * 0.42;
+        let active = -1;
+        targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= mid) active = i; });
+        links.forEach((a, i) => a.classList.toggle('is-on', i === active));
+      };
+      let q = 0;
+      const onScroll = () => { if (!q) q = requestAnimationFrame(() => { q = 0; mark(); }); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      mark();
+      off.push(() => window.removeEventListener('scroll', onScroll));
+
+      links.forEach(a => {
+        const over = () => { if (cineAudio.isOn()) cineAudio.hover(); };
+        a.addEventListener('pointerenter', over);
+        off.push(() => a.removeEventListener('pointerenter', over));
+      });
+    }
+
+    // ---- sound ------------------------------------------------------------------------
+    const toggle = document.querySelector<HTMLButtonElement>('[data-sound]');
+    if (toggle) {
+      const onToggle = () => {
+        const next = !cineAudio.isOn();
+        cineAudio.setOn(next);
+        toggle.setAttribute('aria-pressed', String(next));
+        const label = toggle.querySelector('i');
+        if (label) label.textContent = next ? 'ON' : 'OFF';
+      };
+      toggle.addEventListener('click', onToggle);
+      off.push(() => toggle.removeEventListener('click', onToggle));
+    }
+
     if (!reduced) {
+      const onOver = (e: Event) => {
+        const t = (e.target as HTMLElement | null)?.closest('a,button');
+        if (t && cineAudio.isOn() && !t.closest('.ry2-cine-index')) cineAudio.hoverSoft();
+      };
       const onClick = (e: MouseEvent) => {
-        const t = e.target as HTMLElement | null;
-        if (!t || !t.closest('a,button')) return;
+        const t = (e.target as HTMLElement | null)?.closest('a,button');
+        if (!t) return;
+        if (cineAudio.isOn()) cineAudio.click();
         const dot = document.createElement('span');
         dot.className = 'ry2-ripple';
         dot.style.left = `${e.clientX}px`;
@@ -59,11 +104,15 @@ export function CineMotion() {
         document.body.appendChild(dot);
         window.setTimeout(() => dot.remove(), 620);
       };
+      document.addEventListener('pointerenter', onOver, { capture: true, passive: true });
       window.addEventListener('click', onClick, { passive: true });
-      cleanups.push(() => window.removeEventListener('click', onClick));
+      off.push(() => {
+        document.removeEventListener('pointerenter', onOver, { capture: true } as EventListenerOptions);
+        window.removeEventListener('click', onClick);
+      });
     }
 
-    return () => cleanups.forEach(fn => fn());
+    return () => off.forEach(fn => fn());
   }, []);
 
   return null;

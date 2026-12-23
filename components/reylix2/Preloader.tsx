@@ -19,7 +19,6 @@ export function Preloader() {
     if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     setGone(false);
-    document.documentElement.style.overflow = 'hidden';
     let v = 0, raf = 0, done = false;
     const tick = () => {
       // Ease toward 100 rather than marching linearly: a steady bar reads as fake, and this
@@ -31,13 +30,12 @@ export function Preloader() {
       else {
         window.setTimeout(() => {
           setGone(true);
-          document.documentElement.style.overflow = '';
           try { sessionStorage.setItem('ry2-arrived', '1'); } catch { /* private mode */ }
         }, 520);
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); document.documentElement.style.overflow = ''; };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   if (gone && pct === 0) return null;

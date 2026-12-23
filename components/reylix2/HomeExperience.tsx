@@ -17,27 +17,47 @@ export function HomeExperience(){
   return <>
     <Preloader />
     <CineMotion />
+    <div className="ry2-cine-track">
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
       <div className="ry2-cine-stage" aria-hidden="true"><OrbitalCore /></div>
       <div className="ry2-cine-mark" aria-hidden="true">R<span>·</span></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
       <div className="ry2-cine-grain" aria-hidden="true"/>
       <div className="ry2-cine-frame" aria-hidden="true"><i/><i/><i/><i/></div>
-      <nav className="ry2-cine-index" aria-label="What we work on">
-        <span className="is-on">INTELLIGENCE</span><span>ENGINEERING</span><span>GROWTH</span><span>SYSTEMS</span><span>MOMENTUM</span>
+      <nav className="ry2-cine-index" aria-label="Sections on this page">
+        <a href="#approach" data-i="0"><span>PRINCIPLE</span></a>
+        <a href="#capabilities" data-i="1"><span>ENGINEER</span></a>
+        <a href="#industries" data-i="2"><span>OPERATE</span></a>
+        <a href="#method" data-i="3"><span>METHOD</span></a>
+        <a href="#partner" data-i="4"><span>PARTNER</span></a>
       </nav>
       <div className="ry2-cine-copy">
-        <div className="ry2-cine-eyebrow"><b/>AN INDEPENDENT TECHNOLOGY &amp; GROWTH STUDIO</div>
-        <h1 id="ry2-master-title">More than marketing.<br/><em>Momentum.</em></h1>
-        <p className="ry2-cine-lede">We build the intelligence, software and acquisition systems behind businesses that refuse to stand still.</p>
+        <div className="ry2-cine-beats">
+          <div className="ry2-cine-beat is-on" data-beat="0">
+            <div className="ry2-cine-eyebrow"><b/>AN INDEPENDENT TECHNOLOGY &amp; GROWTH STUDIO</div>
+            <h1 id="ry2-master-title">More than marketing.<br/><em>Momentum.</em></h1>
+            <p className="ry2-cine-lede">We build the intelligence, software and acquisition systems behind businesses that refuse to stand still.</p>
+          </div>
+          <div className="ry2-cine-beat" data-beat="1" aria-hidden="true">
+            <div className="ry2-cine-eyebrow"><b/>01 / THE REYLIX PRINCIPLE</div>
+            <h2>Most businesses have tools.<br/><em>Few have a system.</em></h2>
+            <p className="ry2-cine-lede">Growth happens when the right technologies, people and processes move together.</p>
+          </div>
+          <div className="ry2-cine-beat" data-beat="2" aria-hidden="true">
+            <div className="ry2-cine-eyebrow"><b/>02 / WHAT WE ENGINEER</div>
+            <h2>Six capabilities.<br/><em>One direction.</em></h2>
+            <p className="ry2-cine-lede">Everything we build is designed to move in sync. A complete foundation for ambitious businesses.</p>
+          </div>
+        </div>
         <div className="ry2-cine-actions"><Action href="/products">Explore what we build</Action><Link className="ry2-master-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div>
       </div>
       <div className="ry2-cine-bar">
-        <span>REYLIX INC / CONNECTED GROWTH SYSTEMS</span>
+        <button type="button" className="ry2-cine-sound" data-sound aria-pressed="false">SOUND <i>OFF</i></button>
         <a href="#approach">SCROLL TO EXPLORE <i aria-hidden="true">↓</i></a>
         <span className="ry2-cine-right">NEW YORK · WORLDWIDE OPERATIONS</span>
       </div>
     </section>
+    </div>
 
     <div className="ry2-master-ticker" aria-label="Technology and growth capabilities"><div className="ry2-master-ticker-track">{['AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES','ACQUISITION SYSTEMS','CONNECTED CRM','AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES'].map((v,i)=><span key={i}><b>✦</b>{v}</span>)}</div></div>
 
@@ -82,7 +102,7 @@ export function HomeExperience(){
       </div>
     </section>
 
-    <section className="ry2-section ry2-master-process" id="process">
+    <section className="ry2-section ry2-master-process" id="method">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="04 /">THE METHOD</Eyebrow><span>BUILT TO KEEP MOVING</span></div>
         <div className="ry2-master-process-heading"><h2>From a big idea<br/>to a <em>living system.</em></h2><p>Our approach connects strategy, engineering and hands-on execution into continuous improvement.</p></div>
@@ -90,7 +110,7 @@ export function HomeExperience(){
       </div>
     </section>
 
-    <section className="ry2-section ry2-master-partner">
+    <section className="ry2-section ry2-master-partner" id="partner">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="05 /">WORK WITH US</Eyebrow><span>ONE NETWORK. TWO PATHWAYS.</span></div>
         <div className="ry2-master-partner-grid">
