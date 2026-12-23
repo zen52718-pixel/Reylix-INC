@@ -49,8 +49,8 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   scene.fog = new THREE.FogExp2('#060d19', .027);
   const camera = new THREE.PerspectiveCamera(mobile?38:34,1,.1,80);
   // Pulled back: at the previous distance the outer rings were cropped by the canvas edges.
-  camera.position.set(0, .62, mobile?14.2:12.6);
-  camera.lookAt(0,-1.22,0);
+  camera.position.set(0, .60, mobile?12.9:11.3);
+  camera.lookAt(0,-1.46,0);
 
   // Generated studio lighting: chrome and physically based glass are genuinely reflective.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -213,7 +213,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     if(!visible||document.hidden)return;
     if(last && now-last<(lowPower?46:31))return;
     const dt=last?Math.min((now-last)*.001,.055):0;last=now;
-    if(animation){elapsed+=dt;rotY+=(targetY-rotY)*.04;rotX+=(targetX-rotX)*.045;sculptures.rotation.set(rotX+Math.sin(elapsed*.24)*.032,rotY+elapsed*.077,0);}
+    if(animation){elapsed+=dt;rotY+=(targetY-rotY)*.04;rotX+=(targetX-rotX)*.045;sculptures.rotation.set(rotX+Math.sin(elapsed*.24)*.032,rotY+Math.sin(elapsed*.165)*.34,0);}
     else {rotY+=(targetY-rotY)*.12;rotX+=(targetX-rotX)*.12;sculptures.rotation.set(rotX,rotY,0);}
     for(const orb of orbitalGroups){orb.group.rotation.y=(orb.phase*.07)+(animation?elapsed*orb.speed:0);}
     innerFacet.rotation.set(elapsed*.10,elapsed*.13,elapsed*.08);
@@ -224,7 +224,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     camera.position.x=paraX*.62;
     camera.position.y=baseCamY-paraY*.34-scrollV*1.15;
     camera.position.z=baseCamZ+scrollV*2.1;
-    camera.lookAt(0,-1.22+scrollV*.55,0);
+    camera.lookAt(0,-1.46+scrollV*.55,0);
     sculptures.position.y=-scrollV*.42;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
     renderer.render(scene,camera);

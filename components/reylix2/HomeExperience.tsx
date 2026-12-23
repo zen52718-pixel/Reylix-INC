@@ -19,6 +19,7 @@ export function HomeExperience(){
     <CineMotion />
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
       <div className="ry2-cine-stage" aria-hidden="true"><OrbitalCore /></div>
+      <div className="ry2-cine-mark" aria-hidden="true">R<span>·</span></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
       <div className="ry2-cine-grain" aria-hidden="true"/>
       <div className="ry2-cine-frame" aria-hidden="true"><i/><i/><i/><i/></div>
