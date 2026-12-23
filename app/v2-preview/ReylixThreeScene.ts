@@ -132,7 +132,14 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     const archGlow=new THREE.Mesh(new THREE.TubeGeometry(archCurve(depth-.08,4.28),48,.018,6,false),accentMat);architecture.add(archGlow);
     for(const x of [-4.35,4.35]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.16,3.5,.24),archMat);pillar.position.set(x,-.85,depth);architecture.add(pillar)}
   });
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshBasicMaterial({color:'#080f1e'}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.74;scene.add(floor);
+  // The floor was an opaque 70x70 plane. Against a transparent canvas it filled the
+  // whole frame with a flat slab, so the 3D still read as a dark box pasted onto the
+  // hero however the renderer cleared. Fade it radially and keep it small enough that
+  // the fade lands inside the viewport, so the hero gradient takes over at the edges.
+  const floorFade=document.createElement('canvas');floorFade.width=128;floorFade.height=128;
+  const fctx=floorFade.getContext('2d');
+  if(fctx){const fr=fctx.createRadialGradient(64,64,1,64,64,64);fr.addColorStop(0,'rgba(255,255,255,1)');fr.addColorStop(.5,'rgba(255,255,255,.55)');fr.addColorStop(1,'rgba(255,255,255,0)');fctx.fillStyle=fr;fctx.fillRect(0,0,128,128)}
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshBasicMaterial({color:'#080f1e',transparent:true,depthWrite:false,opacity:.92,alphaMap:new THREE.CanvasTexture(floorFade)}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.74;scene.add(floor);
   const canvasGrad=document.createElement('canvas');canvasGrad.width=128;canvasGrad.height=128;
   const ctx=canvasGrad.getContext('2d');
   if(ctx){const radial=ctx.createRadialGradient(64,64,1,64,64,64);radial.addColorStop(0,'rgba(34,95,232,0.45)');radial.addColorStop(.36,'rgba(15,52,151,0.16)');radial.addColorStop(1,'rgba(0,20,77,0)');ctx.fillStyle=radial;ctx.fillRect(0,0,128,128)}
