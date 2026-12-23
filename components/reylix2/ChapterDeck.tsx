@@ -145,5 +145,38 @@ export function ChapterDeck({ count, onChange }: { count: number; onChange?: (i:
     return () => window.removeEventListener('ry2:chapter', handler as EventListener);
   }, [go]);
 
+  // In the deck the page does not scroll, so every in-page link was dead: the hash
+  // changed and nothing moved. Send each one to the chapter that holds its target.
+  useEffect(() => {
+    const chapterOf = (hash: string) => {
+      if (!hash || hash === '#') return -1;
+      let target: Element | null = null;
+      // A hash can be anything a user typed; an invalid selector must not throw here.
+      try { target = document.querySelector(hash); } catch { return -1; }
+      const n = target?.closest<HTMLElement>('.ry2-chapter')?.dataset.chapter;
+      return n == null ? -1 : Number(n);
+    };
+    const onClick = (e: MouseEvent) => {
+      // Leave modified clicks alone: they open tabs and windows, which is not ours to take.
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      const n = chapterOf(link.getAttribute('href') ?? '');
+      if (n < 0) return;
+      e.preventDefault();
+      go(n);
+    };
+    const onHash = () => { const n = chapterOf(window.location.hash); if (n >= 0) go(n); };
+    document.addEventListener('click', onClick);
+    window.addEventListener('hashchange', onHash);
+    // Someone who arrives on /#capabilities should land there, not on the hero.
+    onHash();
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, [go]);
+
   return null;
 }

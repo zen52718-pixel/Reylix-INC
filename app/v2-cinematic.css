@@ -277,10 +277,17 @@ html.ry2-decked .ry2-chapter.is-on{opacity:1;visibility:visible;transform:none}
 /* Reduced motion gets the same deck without the travel: a cross-fade in place. */
 html.ry2-decked.ry2-still .ry2-chapter{transform:none;transition:opacity .35s linear,visibility .35s}
 /* The chapter owns its own ground; the world shows through only where we open a window. */
-html.ry2-decked .ry2-chapter > .ry2-section{background-color:transparent!important;padding-block:0!important;min-height:0}
-html.ry2-decked .ry2-chapter::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(5,10,20,.90),rgba(5,10,20,.955) 30%,rgba(5,10,20,.955) 70%,rgba(5,10,20,.90))}
-html.ry2-decked .ry2-chapter.ry2-chapter-hero::before{background:none}
+/* Sections were written for a long page and several clip their own overflow. Inside a
+   chapter that is its own scrollport, that clipping cut content off with no way to reach
+   it - the method diagram among it. */
+html.ry2-decked .ry2-chapter > .ry2-section{background-color:transparent!important;padding-block:0!important;min-height:0;overflow:visible!important}
+/* This darkening used to be a pseudo-element at inset:0, which sizes to one screen. A
+   chapter that scrolled its own content ran out of overlay partway down and the lit scene
+   showed through as a bright slab. A background on the chapter itself is painted against
+   its own box however far the content scrolls. */
+html.ry2-decked .ry2-chapter{
+  background-image:linear-gradient(180deg,rgba(5,10,20,.90),rgba(5,10,20,.955) 30%,rgba(5,10,20,.955) 70%,rgba(5,10,20,.90))}
+html.ry2-decked .ry2-chapter.ry2-chapter-hero{background-image:none}
 html.ry2-decked .ry2-chapter > *{position:relative;z-index:1}
 
 /* progress rail along the bottom - it measures the deck, so it only exists with one */

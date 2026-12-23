@@ -5,7 +5,7 @@ const LINKS = [
   { href: '/products', label: 'Solutions' },
   { href: '/industries', label: 'Industries' },
   { href: '/for-clients', label: 'For Clients' },
-  { href: '/for-publishers', label: 'Partners' },
+  { href: '/for-publishers', label: 'For Publishers' },
   { href: '/about', label: 'About' },
 ];
 

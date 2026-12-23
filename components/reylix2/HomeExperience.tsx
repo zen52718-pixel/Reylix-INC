@@ -22,6 +22,7 @@ const indexEntries: IndexEntry[] = [
   {key:'operate',   label:'OPERATE',   anchor:'#industries',   chapter:3},
   {key:'method',    label:'METHOD',    anchor:'#method',       chapter:4},
   {key:'partner',   label:'PARTNER',   anchor:'#partner',      chapter:5},
+  {key:'contact',   label:'CONTACT',   anchor:'#contact',      chapter:6},
 ];
 
 export function HomeExperience(){
@@ -62,7 +63,7 @@ export function HomeExperience(){
       <div className="ry2-cine-bar">
         <button type="button" className="ry2-cine-sound" data-sound aria-pressed="false">SOUND <i>OFF</i></button>
         <a href="#approach">SCROLL TO EXPLORE <i aria-hidden="true">↓</i></a>
-        <span className="ry2-cine-right">NEW YORK · WORLDWIDE OPERATIONS</span>
+        <span className="ry2-cine-right">ROCHESTER, NY · WORLDWIDE OPERATIONS</span>
       </div>
     </section>
     <div className="ry2-master-ticker" aria-label="Technology and growth capabilities"><div className="ry2-master-ticker-track">{['AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES','ACQUISITION SYSTEMS','CONNECTED CRM','AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES'].map((v,i)=><span key={i}><b>✦</b>{v}</span>)}</div></div>
@@ -150,7 +151,7 @@ export function HomeExperience(){
         </div>
         {/* The page no longer scrolls, so the footer has nowhere to sit. Its content lives
             here instead - one copy, on the screen people actually reach. */}
-        <div className="ry2-close-details">
+        <div className="ry2-close-details" id="contact">
           <div>
             <span>GET IN TOUCH</span>
             <a href="mailto:info@reylixinc.com">info@reylixinc.com</a>
