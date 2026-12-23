@@ -145,6 +145,27 @@ export function ChapterDeck({ count, onChange }: { count: number; onChange?: (i:
     return () => window.removeEventListener('ry2:chapter', handler as EventListener);
   }, [go]);
 
+  // The deck sits below the header, and how far below is the header's own height - which
+  // is not a constant: it is shorter on phones. A hard-coded 80px put the first line of
+  // every chapter behind a 71px header there. Measure it, and keep measuring.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>('.ry2-header');
+    if (!header) return;
+    const apply = () => {
+      const h = Math.round(header.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--ry2-deck-top', `${h}px`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(header);
+    window.addEventListener('resize', apply);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', apply);
+      document.documentElement.style.removeProperty('--ry2-deck-top');
+    };
+  }, []);
+
   // In the deck the page does not scroll, so every in-page link was dead: the hash
   // changed and nothing moved. Send each one to the chapter that holds its target.
   useEffect(() => {

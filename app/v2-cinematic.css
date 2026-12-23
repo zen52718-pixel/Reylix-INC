@@ -268,7 +268,10 @@ html.ry2-decked .ry2-world-layer{z-index:0}
    that controller never starts - scripting off, a hydration failure, an error earlier in
    the bundle - the page is an ordinary scrolling page instead of a hero with the rest of
    the site absolute and hidden behind it. */
-html.ry2-decked .ry2-deck{position:fixed;left:0;right:0;top:80px;bottom:0;z-index:1}
+/* The top edge must meet the header's bottom edge. It was a fixed 80px against a header
+   that is 71px on phones, so the first line of every chapter sat behind the header. The
+   deck controller measures the header and sets this; 80px is only the fallback. */
+html.ry2-decked .ry2-deck{position:fixed;left:0;right:0;top:var(--ry2-deck-top,80px);bottom:0;z-index:1}
 html.ry2-decked .ry2-chapter{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;justify-content:center;
   opacity:0;visibility:hidden;transform:translateY(34px);
@@ -302,7 +305,6 @@ html.ry2-decked .ry2-deck-progress i{display:block;height:100%;background:linear
 html.ry2-decked .ry2-cine-index{opacity:1;visibility:visible}
 
 @media(max-width:900px){
-  html.ry2-decked .ry2-deck{top:68px}
   html.ry2-decked .ry2-chapter{padding-inline:0}
 }
 
@@ -417,3 +419,57 @@ html.ry2-decked .ry2-master-path{padding:22px}
    dead words. */
 .ry2-cine-index{display:none}
 @media(min-width:1100px){ html.ry2-decked .ry2-cine-index{display:flex} }
+
+
+/* The closing chapter's links were 18px tall - a line of text with nothing around it.
+   That is a fine target for a cursor and a poor one for a thumb, so on touch-sized
+   viewports each one gets a real hit area and the column tightens to keep the rhythm. */
+@media(max-width:900px){
+  /* The legal row is a sibling of these columns but lays out horizontally, so tightening
+     the column gap collapsed the space between the copyright and its two links. */
+  .ry2-close-details > div:not(.ry2-close-legal){gap:1px}
+  .ry2-close-details > div:not(.ry2-close-legal) a{min-height:38px;display:flex;align-items:center}
+}
+
+/* The manifesto was the one chapter never compacted for the deck: it kept a headline sized
+   for a full page and 70px of grid padding, so it was the only screen that still demanded a
+   scroll of its own on every viewport - 464px of it on a phone. */
+html.ry2-decked .ry2-master-manifesto h2{font-size:clamp(34px,4.6vw,62px)}
+html.ry2-decked .ry2-master-manifesto-grid{padding-top:26px;gap:6%}
+html.ry2-decked .ry2-master-manifesto-rule{margin-top:22px}
+html.ry2-decked .ry2-master-manifesto-aside p{font-size:14px;line-height:1.55}
+@media(max-width:900px){
+  html.ry2-decked .ry2-master-manifesto h2{font-size:clamp(27px,7.6vw,38px)}
+  html.ry2-decked .ry2-master-manifesto-grid{grid-template-columns:1fr;gap:16px;padding-top:12px}
+  html.ry2-decked .ry2-master-manifesto-rule{margin-top:13px}
+  html.ry2-decked .ry2-master-manifesto-aside p{font-size:12.5px;line-height:1.5}
+  html.ry2-decked .ry2-master-partner-grid{gap:10px}
+  html.ry2-decked .ry2-master-path p{font-size:11.5px}
+}
+
+/* The manifesto chapter carries the system map and its note as well as the manifesto
+   itself - 632px of it on a phone, which is what kept this one screen demanding a scroll
+   long after the others fitted. Spacing comes down; nothing is removed, because this
+   diagram is the chapter's proof. */
+html.ry2-decked .ry2-master-system-display{margin-top:24px}
+html.ry2-decked .ry2-master-system-note{padding-block:18px}
+@media(max-width:900px){
+  html.ry2-decked .ry2-master-system-display{margin-top:14px}
+  html.ry2-decked .ry2-master-system-note{padding-block:12px;font-size:12px;line-height:1.5}
+  html.ry2-decked .ry2-master-manifesto-grid{padding-bottom:14px}
+  html.ry2-decked .ry2-master-manifesto-aside{padding-top:8px;padding-bottom:0}
+}
+
+
+/* Card text was anchored to the bottom of the card, so a card whose description runs to one
+   line instead of two carried its heading a line lower than its neighbours. Anchor the text
+   to the top and let the footer take the slack, and the headings line up whatever the copy
+   does. */
+html.ry2-decked .ry2-master-solution-content{margin-top:0;margin-bottom:14px}
+html.ry2-decked .ry2-master-solution-bottom{margin-top:auto}
+
+/* The legal row keeps its horizontal spacing, but its two links still need a thumb-sized
+   target on touch. */
+@media(max-width:900px){
+  .ry2-close-legal a{min-height:38px;display:inline-flex;align-items:center}
+}
