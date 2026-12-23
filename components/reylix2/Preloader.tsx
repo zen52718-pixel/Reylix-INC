@@ -16,7 +16,7 @@ export function Preloader() {
   useEffect(() => {
     let seen = false;
     try { seen = sessionStorage.getItem('ry2-arrived') === '1'; } catch { seen = false; }
-    if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (seen) return;
 
     setGone(false);
     let v = 0, raf = 0, done = false;

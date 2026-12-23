@@ -17,7 +17,7 @@ export function CineMotion() {
     // ---- hero beats follow scroll through the pinned track ---------------------------
     const track = document.querySelector<HTMLElement>('.ry2-cine-track');
     const beats = [...document.querySelectorAll<HTMLElement>('.ry2-cine-beat')];
-    if (track && beats.length > 1 && !reduced) {
+    if (track && beats.length > 1) {
       const pips = document.createElement('div');
       pips.className = 'ry2-cine-pips';
       pips.setAttribute('aria-hidden', 'true');
@@ -88,7 +88,7 @@ export function CineMotion() {
       off.push(() => toggle.removeEventListener('click', onToggle));
     }
 
-    if (!reduced) {
+    {
       const onOver = (e: Event) => {
         const t = (e.target as HTMLElement | null)?.closest('a,button');
         if (t && cineAudio.isOn() && !t.closest('.ry2-cine-index')) cineAudio.hoverSoft();

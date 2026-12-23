@@ -41,7 +41,7 @@
 .rv2-visualControls button {color:#e3ecff;border:1px solid rgba(192,213,255,.4);background:rgba(4,11,25,.85);padding:7px 12px;border-radius:999px;cursor:pointer;letter-spacing:0;font-size:11px;}
 .rv2-visualControls button:focus-visible {outline:2px solid #b9d8ff;outline-offset:3px;}
 .rv2-world3d:has(.rv2-activeCanvas) .rv2-pedestal {opacity:.35;}
-@media(prefers-reduced-motion:reduce){.rv2-realCanvas{display:none;}}
+
 
 /* Reylix 2.0 cinematic still — isolated preview enhancement.
    Real-time GLB renders above this layer when available. */

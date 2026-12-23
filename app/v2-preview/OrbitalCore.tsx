@@ -24,9 +24,11 @@ export default function OrbitalCore() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saver = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-    setSaving(reduced || saver);
+    setSaving(saver);
     if (reduced) setMotion(false);
-    if (reduced || saver) setStatus('fallback');
+    // Reduced motion asks for less movement, not for a photograph of the product.
+    // Only an explicit data-saver preference drops to the still.
+    if (saver) setStatus('fallback');
   }, []);
 
   useEffect(() => {

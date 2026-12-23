@@ -170,18 +170,11 @@
   .ry2-cine-bar>*:not(:nth-child(2)){display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  /* No pin, so there is no scroll position to advance the beats with. Stacking all three
-     piled them on top of each other inside an absolutely positioned copy block. Show the
-     hero's own message only: beats two and three restate sections further down the page,
-     so nothing is lost by dropping them here. */
-  .ry2-cine-track{height:auto}
-  /* Returning the copy to normal flow put it at the top of the hero, right across the
-     object. Keep it in the lower band the way the pinned version does. */
-  .ry2-cine{position:relative;min-height:calc(100svh - 80px);height:auto;
-    display:flex;flex-direction:column;justify-content:flex-end}
-  .ry2-cine-beats{display:block}
-  .ry2-cine-beat{position:static;opacity:1;transform:none;pointer-events:auto}
-  .ry2-cine-beat[data-beat="1"],.ry2-cine-beat[data-beat="2"]{display:none}
-  .ry2-cine-copy{position:static;padding:0 6vw 128px}
-  .ry2-cine-pips{display:none}
+  /* Soften, do not switch off. Removing the pin, the beats and the scene meant anyone with
+     this setting got a different, lesser site and had to change an OS preference to see the
+     real one. What this setting actually asks for is less vestibular movement, so the beats
+     cross-fade without travelling and the decorative nudge stops. */
+  .ry2-cine-beat{transform:none;transition:opacity .45s ease}
+  .ry2-cine-bar a i{animation:none}
+  .ry2-ripple{animation-duration:.4s}
 }

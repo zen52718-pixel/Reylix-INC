@@ -228,7 +228,10 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const bloom=new UnrealBloomPass(new THREE.Vector2(1,1), lowPower?.22:.32, .72, .80);
   composer.addPass(bloom);
 
-  let alive=true,visible=true,animation=!reducedMotion,last=0,elapsed=0,frame=0;
+  // Reduced motion keeps the scene alive but damps travel and parallax: stillness is not
+  // what the setting asks for, large sweeping movement is.
+  const motionScale = reducedMotion ? .28 : 1;
+  let alive=true,visible=true,animation=true,last=0,elapsed=0,frame=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
   // Pointer parallax and scroll response. A scene that only spins on its own axis still reads
   // as a video playing in the corner; reacting to the viewer is what makes it feel present.
@@ -278,10 +281,10 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     scrollV+=(scrollT-scrollV)*.07;
     // Travel: scrolling flies the camera down the corridor and lowers it toward the water,
     // so the ridges pass and the reflection comes up to meet the object.
-    camera.position.x=paraX*.62+Math.sin(scrollV*1.1)*.5;
-    camera.position.y=baseCamY-paraY*.34-scrollV*.95;
-    camera.position.z=baseCamZ-scrollV*6.4;
-    camera.lookAt(0,-1.30+scrollV*.75,-scrollV*2.2);
+    camera.position.x=(paraX*.62+Math.sin(scrollV*1.1)*.5)*motionScale;
+    camera.position.y=baseCamY-(paraY*.34+scrollV*.95)*motionScale;
+    camera.position.z=baseCamZ-scrollV*6.4*motionScale;
+    camera.lookAt(0,-1.30+scrollV*.75*motionScale,-scrollV*2.2*motionScale);
     sculptures.position.y=.55-scrollV*.28;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
     composer.render();
