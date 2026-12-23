@@ -62,6 +62,17 @@
     caret-color: theme('colors.brand.DEFAULT');
   }
 
+  /*
+   * Reduced motion asks for less movement, not a page where nothing acknowledges a
+   * pointer. The usual blanket - every animation and transition cut to 0.01ms with
+   * !important - also overruled every place that handles the setting deliberately, so
+   * anyone with it switched on got a site that never responded to anything.
+   *
+   * Transitions stay, made quick. Animations are handled where each is defined: the
+   * ticker stops because a marquee is this setting's actual subject, the hero's entrance
+   * animations already sit behind no-preference, and the orbits and the ecosystem cycle
+   * turn in place at well under half speed.
+   */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -69,8 +80,7 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 0.12s !important;
     }
   }
 }
