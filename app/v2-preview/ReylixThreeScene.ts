@@ -41,12 +41,12 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // flat rectangle that never matched the page behind it, so the canvas read as a pasted-in box.
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .88;
+  renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   scene.background = null;
-  scene.fog = new THREE.FogExp2('#060d19', .027);
+  scene.fog = new THREE.FogExp2('#eef1f7', .024);
   const camera = new THREE.PerspectiveCamera(mobile?38:34,1,.1,80);
   // Pulled back: at the previous distance the outer rings were cropped by the canvas edges.
   camera.position.set(0, .55, mobile?11.4:10.2);
@@ -60,7 +60,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   room.dispose();
   pmrem.dispose();
 
-  scene.add(new THREE.AmbientLight('#25456f',.38));
+  scene.add(new THREE.AmbientLight('#cfe0f5',.62));
   const key = new THREE.DirectionalLight('#bcd5ff',1.4);key.position.set(-3.0,5.2,6.4);scene.add(key);
   const cyan = new THREE.PointLight('#2872f6',23,15);cyan.position.set(2.6,1.5,3.3);scene.add(cyan);
   const rim = new THREE.PointLight('#7360e9',17,13);rim.position.set(-3.4,2.1,-2.5);scene.add(rim);
@@ -97,7 +97,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const innerFacet=new THREE.Mesh(new THREE.OctahedronGeometry(.80,1),new THREE.MeshPhysicalMaterial({color:'#278fff',roughness:.1,metalness:.22,transparent:true,opacity:.75,emissive:'#1264ea',emissiveIntensity:.3,clearcoat:1,envMapIntensity:1.2}));crystal.add(innerFacet);
   const shellMat=new THREE.MeshPhysicalMaterial({color:'#2475ec',metalness:.05,roughness:.13,transmission:.0,thickness:.35,ior:1.44,transparent:true,opacity:.43,clearcoat:1,clearcoatRoughness:.07,envMapIntensity:.96,side:THREE.FrontSide,depthWrite:false});
   const shell=new THREE.Mesh(new RoundedBoxGeometry(1.97,1.97,1.97,4,.065) as unknown as THREE.BufferGeometry,shellMat);shell.renderOrder=3;crystal.add(shell);
-  const edgeMat=new THREE.MeshBasicMaterial({color:'#6dd0ff',transparent:true,opacity:.65,depthWrite:false});
+  const edgeMat=new THREE.MeshBasicMaterial({color:'#2d87d8',transparent:true,opacity:.62,depthWrite:false});
   const corners = [-.975,.975];
   const thinBar=(x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{const beam=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),edgeMat);beam.position.set(x,y,z);crystal.add(beam)};
   for(const s of corners)for(const t of corners){thinBar(s,t,0,.023,.023,1.95);thinBar(s,0,t,.023,1.95,.023);thinBar(0,s,t,1.95,.023,.023)}
@@ -120,7 +120,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
 
   // Cinematic architectural gallery and floor, all rendered with Three.js.
   const architecture=new THREE.Group();scene.add(architecture);
-  const archMat=new THREE.MeshStandardMaterial({color:'#0b172b',metalness:.35,roughness:.65,envMapIntensity:.12});
+  const archMat=new THREE.MeshStandardMaterial({color:'#b7c6da',metalness:.30,roughness:.72,envMapIntensity:.35});
   const accentMat=new THREE.MeshBasicMaterial({color:'#2e72d3',transparent:true,opacity:.18,depthWrite:false});
   const archCurve=(depth:number,size:number)=>{
     const pts:THREE.Vector3[]=[];
@@ -143,8 +143,8 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const ctx=canvasGrad.getContext('2d');
   if(ctx){const radial=ctx.createRadialGradient(64,64,1,64,64,64);radial.addColorStop(0,'rgba(34,95,232,0.45)');radial.addColorStop(.36,'rgba(15,52,151,0.16)');radial.addColorStop(1,'rgba(0,20,77,0)');ctx.fillStyle=radial;ctx.fillRect(0,0,128,128)}
   const glowTex=new THREE.CanvasTexture(canvasGrad);
-  const glow=new THREE.Mesh(new THREE.PlaneGeometry(6.7,4.0),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.61}));glow.rotation.x=-Math.PI/2;glow.position.y=-2.716;scene.add(glow);
-  const haze=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.3),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.25}));haze.position.set(0,.15,-3.4);scene.add(haze);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(7.4,4.4),new THREE.MeshBasicMaterial({map:glowTex,color:'#4b6a95',transparent:true,depthWrite:false,opacity:.34}));glow.rotation.x=-Math.PI/2;glow.position.y=-2.716;scene.add(glow);
+  const haze=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.3),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.10}));haze.position.set(0,.15,-3.4);scene.add(haze);
 
   // Deterministic floating sparks with a modest draw cost.
   const particleCount=lowPower?42:110;const positions=new Float32Array(particleCount*3);

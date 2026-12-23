@@ -13,7 +13,7 @@
   }
 
   body {
-    background: #fff;
+    background: #f7f9fc;
     color: theme('colors.body');
     -webkit-font-smoothing: antialiased;
   }
@@ -55,7 +55,7 @@
 
   ::selection {
     background: theme('colors.brand.DEFAULT');
-    color: #fff;
+    color: #ffffff;
   }
 
   :where(input, textarea) {
@@ -143,8 +143,8 @@
   .rx-check {
     appearance: none;
     border-radius: 0.25rem;
-    background-color: #fff;
-    border: 1px solid theme('colors.neutral.300');
+    background-color: #ffffff;
+    border: 1px solid #b9c4d6;
   }
 
   .rx-check:checked {
