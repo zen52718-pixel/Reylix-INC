@@ -2,8 +2,6 @@ import Link from 'next/link';
 import OrbitalCore from '@/app/v2-preview/OrbitalCore';
 import { Preloader } from './Preloader';
 import { CineMotion } from './CineMotion';
-import { CineIndex, type IndexEntry } from './CineIndex';
-import { ChapterDeck } from './ChapterDeck';
 import { VERTICALS, INFRASTRUCTURE } from '@/components/marketing/content';
 import { Action, Eyebrow } from './Chrome';
 
@@ -16,23 +14,11 @@ const methods = [
 ];
 
 
-const indexEntries: IndexEntry[] = [
-  {key:'principle', label:'PRINCIPLE', anchor:'#approach',     chapter:1},
-  {key:'engineer',  label:'ENGINEER',  anchor:'#capabilities', chapter:2},
-  {key:'operate',   label:'OPERATE',   anchor:'#industries',   chapter:3},
-  {key:'method',    label:'METHOD',    anchor:'#method',       chapter:4},
-  {key:'partner',   label:'PARTNER',   anchor:'#partner',      chapter:5},
-  {key:'contact',   label:'CONTACT',   anchor:'#contact',      chapter:6},
-];
-
 export function HomeExperience(){
   return <>
     <Preloader />
     <CineMotion />
     <div className="ry2-world-layer" aria-hidden="true"><OrbitalCore /></div>
-    <ChapterDeck count={7} />
-    <div className="ry2-deck-progress" aria-hidden="true"><i/></div>
-    <CineIndex entries={indexEntries} />
     <div className="ry2-deck">
     <div className="ry2-chapter ry2-chapter-hero is-on" data-chapter="0">
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
@@ -148,32 +134,6 @@ export function HomeExperience(){
           <h2>What could we<br/><em>build together?</em></h2>
           <p>Tell us where you&apos;re headed. We&apos;ll help connect the systems that get you there.</p>
           <Action href="/contact">Let&apos;s make it happen</Action>
-        </div>
-        {/* The page no longer scrolls, so the footer has nowhere to sit. Its content lives
-            here instead - one copy, on the screen people actually reach. */}
-        <div className="ry2-close-details" id="contact">
-          <div>
-            <span>GET IN TOUCH</span>
-            <a href="mailto:info@reylixinc.com">info@reylixinc.com</a>
-            <a href="mailto:publishers@reylixinc.com">publishers@reylixinc.com</a>
-          </div>
-          <div>
-            <span>BASED IN</span>
-            <address>159 Avis Street<br/>Rochester, NY 14615<br/>USA</address>
-          </div>
-          <div>
-            <span>EXPLORE</span>
-            <Link prefetch={false} href="/products">Capabilities</Link>
-            <Link prefetch={false} href="/industries">Industries</Link>
-            <Link prefetch={false} href="/for-clients">For Clients</Link>
-            <Link prefetch={false} href="/for-publishers">For Publishers</Link>
-            <Link prefetch={false} href="/about">About Reylix</Link>
-          </div>
-          <div className="ry2-close-legal">
-            <span>&copy; 2026 Reylix INC.</span>
-            <Link prefetch={false} href="/privacy">Privacy</Link>
-            <Link prefetch={false} href="/terms">Terms</Link>
-          </div>
         </div>
       </div>
     </section>
