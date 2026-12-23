@@ -53,6 +53,9 @@ export default function OrbitalCore() {
         controllerRef.current = createReylixThreeScene({
           canvas,
           container: region,
+          activeArea: (region.closest('.ry2-cine') as HTMLElement | null)
+            ?? document.querySelector<HTMLElement>('.ry2-cine')
+            ?? region,
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onReady: () => { if (!disposed) { setStatus('interactive'); setReason(''); } },
           onFailure: (error) => { if (!disposed) { setStatus('fallback'); setReason(error); } },

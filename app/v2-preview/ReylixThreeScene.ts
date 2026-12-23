@@ -11,6 +11,12 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 export type ReylixThreeOptions = {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
+  /**
+   * The element whose visibility decides whether the scene is worth drawing. The container
+   * is a fixed, full-viewport layer, so observing that meant the answer was always yes and
+   * the scene rendered for the whole length of the page. Pass the area it actually serves.
+   */
+  activeArea?: HTMLElement | null;
   reducedMotion: boolean;
   onReady: () => void;
   onFailure: (reason: string) => void;
@@ -22,7 +28,7 @@ export type ReylixThreeController = {
 
 /** Entire sculpture is a real Three.js scene. No textures, paid APIs or video required. */
 export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeController {
-  const { canvas, container, reducedMotion, onReady, onFailure } = opts;
+  const { canvas, container, activeArea, reducedMotion, onReady, onFailure } = opts;
   const mobile = window.matchMedia('(max-width: 760px)').matches;
   const softwareLikely = (() => {
     try {
@@ -33,7 +39,12 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
       return /swiftshader|llvmpipe|softpipe|software/i.test(gpu);
     } catch { return false; }
   })();
-  const lowPower = mobile || softwareLikely || Boolean((navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData);
+  // A desktop with four cores or fewer is not the machine this scene was tuned on. It was
+  // being handed the full terrain, a full-resolution mirror and a 1.45x render scale, and
+  // it answered with five frames a second - which is what made every hover feel like it
+  // took a second to happen, because the page could not repaint any sooner.
+  const fewCores = (navigator.hardwareConcurrency ?? 8) <= 4;
+  const lowPower = mobile || softwareLikely || fewCores || Boolean((navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData);
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas,antialias:!lowPower,alpha:true,powerPreference:lowPower?'low-power':'high-performance',preserveDrawingBuffer:false});
@@ -188,7 +199,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // Water. A real mirror, not a shiny material: the reflection of the object in the surface
   // is most of what sells the space.
   const water=new Reflector(new THREE.PlaneGeometry(190,190),{
-    textureWidth:lowPower?256:1024, textureHeight:lowPower?256:1024,
+    textureWidth:lowPower?192:512, textureHeight:lowPower?192:512,
     color:new THREE.Color('#0a1c33')});
   water.rotation.x=-Math.PI/2; water.position.y=-2.86; scene.add(water);
   const waterTint=new THREE.Mesh(new THREE.PlaneGeometry(190,190),new THREE.MeshBasicMaterial({
@@ -254,10 +265,14 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   canvas.addEventListener('pointerdown',onPointerDown);
   canvas.addEventListener('pointermove',onPointerMove,{passive:true});
   canvas.addEventListener('pointerup',onPointerUp);canvas.addEventListener('pointercancel',onPointerUp);
-  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;},{threshold:0});observer.observe(container);
+  // Below the hero every section is 95.7% opaque, so the scene shows through at about four
+  // percent - invisible, and it was costing a full render of the scene twice over (the water
+  // is a real mirror) on every frame for the entire scroll. Draw it where it can be seen.
+  const gate=activeArea??container;
+  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;},{threshold:0,rootMargin:'120px'});observer.observe(gate);
   const resize=()=>{
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
-    const cap=lowPower?1:1.45;const budget=lowPower?650000:1650000;
+    const cap=lowPower?1:1.3;const budget=lowPower?520000:1250000;
     const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)));
     renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);
   };
