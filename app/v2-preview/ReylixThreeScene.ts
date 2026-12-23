@@ -136,10 +136,9 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // whole frame with a flat slab, so the 3D still read as a dark box pasted onto the
   // hero however the renderer cleared. Fade it radially and keep it small enough that
   // the fade lands inside the viewport, so the hero gradient takes over at the edges.
-  const floorFade=document.createElement('canvas');floorFade.width=128;floorFade.height=128;
-  const fctx=floorFade.getContext('2d');
-  if(fctx){const fr=fctx.createRadialGradient(64,64,1,64,64,64);fr.addColorStop(0,'rgba(255,255,255,1)');fr.addColorStop(.5,'rgba(255,255,255,.55)');fr.addColorStop(1,'rgba(255,255,255,0)');fctx.fillStyle=fr;fctx.fillRect(0,0,128,128)}
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshBasicMaterial({color:'#080f1e',transparent:true,depthWrite:false,opacity:.92,alphaMap:new THREE.CanvasTexture(floorFade)}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.74;scene.add(floor);
+  // No floor slab. Any opaque plane here is clipped by the canvas edges and reads as a
+  // dark rectangle sitting on the hero. The additive light pool below already grounds the
+  // object, so the hero gradient shows through instead.
   const canvasGrad=document.createElement('canvas');canvasGrad.width=128;canvasGrad.height=128;
   const ctx=canvasGrad.getContext('2d');
   if(ctx){const radial=ctx.createRadialGradient(64,64,1,64,64,64);radial.addColorStop(0,'rgba(34,95,232,0.45)');radial.addColorStop(.36,'rgba(15,52,151,0.16)');radial.addColorStop(1,'rgba(0,20,77,0)');ctx.fillStyle=radial;ctx.fillRect(0,0,128,128)}
