@@ -23,7 +23,7 @@ export function Preloader() {
     // how long the visitor waits to how fast their machine paints: the slower the device,
     // the longer this sits over the page - which is backwards, and on a struggling phone
     // it meant many seconds of an overlay eating every tap.
-    const span = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 2200;
+    const span = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 1100;
     const t0 = performance.now();
     let raf = 0;
     const finish = () => {
@@ -41,7 +41,16 @@ export function Preloader() {
       else window.setTimeout(finish, 380);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(ceiling); };
+    // If the page is already up before the count ends, stop covering it. A loading screen
+    // that outlasts the loading is just a delay we chose to add.
+    const onReady = () => window.setTimeout(finish, 120);
+    if (document.readyState === 'complete') onReady();
+    else window.addEventListener('load', onReady, { once: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(ceiling);
+      window.removeEventListener('load', onReady);
+    };
   }, []);
 
   if (gone && pct === 0) return null;

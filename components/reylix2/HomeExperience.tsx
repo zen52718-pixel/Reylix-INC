@@ -58,7 +58,7 @@ export function HomeExperience(){
             <p className="ry2-cine-lede">Everything we build is designed to move in sync. A complete foundation for ambitious businesses.</p>
           </div>
         </div>
-        <div className="ry2-cine-actions"><Action href="/products">Explore what we build</Action><Link className="ry2-master-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div>
+        <div className="ry2-cine-actions"><Action href="/products">Explore what we build</Action><Link prefetch={false} className="ry2-master-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div>
       </div>
       <div className="ry2-cine-bar">
         <button type="button" className="ry2-cine-sound" data-sound aria-pressed="false">SOUND <i>OFF</i></button>
@@ -93,9 +93,9 @@ export function HomeExperience(){
     <div className="ry2-chapter" data-chapter="2">
     <section className="ry2-section ry2-master-solutions" id="capabilities">
       <div className="ry2-container">
-        <div className="ry2-master-section-head"><Eyebrow index="02 /">WHAT WE ENGINEER</Eyebrow><Link href="/products">EXPLORE ALL CAPABILITIES <span>↗</span></Link></div>
+        <div className="ry2-master-section-head"><Eyebrow index="02 /">WHAT WE ENGINEER</Eyebrow><Link prefetch={false} href="/products">EXPLORE ALL CAPABILITIES <span>↗</span></Link></div>
         <div className="ry2-master-solutions-heading"><h2>Six capabilities.<br/><em>One direction.</em></h2><p>Everything we build is designed to move in sync. A complete foundation for ambitious businesses.</p></div>
-        <div className="ry2-master-solutions-grid">{INFRASTRUCTURE.map((cap,i)=><Link className={'ry2-master-solution-card ry2-master-solution-'+i} href={`/products#${cap.name.toLowerCase().replace(/\s+/g,'-')}`} key={cap.name}>
+        <div className="ry2-master-solutions-grid">{INFRASTRUCTURE.map((cap,i)=><Link prefetch={false} className={'ry2-master-solution-card ry2-master-solution-'+i} href={`/products#${cap.name.toLowerCase().replace(/\s+/g,'-')}`} key={cap.name}>
           <div className="ry2-master-solution-top"><span>0{i+1} / 06</span><span className="ry2-master-card-arrow">↗</span></div>
           <div className="ry2-master-solution-art" aria-hidden="true"><span>{visualGlyphs[cap.name]??'✦'}</span><i/></div>
           <div className="ry2-master-solution-content"><h3>{cap.name}</h3><p>{cap.body}</p></div>
@@ -108,9 +108,9 @@ export function HomeExperience(){
     <div className="ry2-chapter" data-chapter="3">
     <section className="ry2-section ry2-master-industries" id="industries">
       <div className="ry2-container">
-        <div className="ry2-master-section-head"><Eyebrow index="03 /">WHERE WE OPERATE</Eyebrow><Link href="/industries">VIEW ALL INDUSTRIES <span>↗</span></Link></div>
+        <div className="ry2-master-section-head"><Eyebrow index="03 /">WHERE WE OPERATE</Eyebrow><Link prefetch={false} href="/industries">VIEW ALL INDUSTRIES <span>↗</span></Link></div>
         <div className="ry2-master-industries-heading"><h2>Built for the<br/><em>real world.</em></h2><p>Different markets. Different challenges. The same ambition to make every connection count.</p></div>
-        <div className="ry2-master-industry-list">{VERTICALS.map((v,i)=><Link key={v.slug} href={`/industries/${v.slug}`} className={'ry2-master-industry-row ry2-master-industry-'+v.slug}>
+        <div className="ry2-master-industry-list">{VERTICALS.map((v,i)=><Link prefetch={false} key={v.slug} href={`/industries/${v.slug}`} className={'ry2-master-industry-row ry2-master-industry-'+v.slug}>
           <span className="ry2-master-industry-number">0{i+1}</span><h3>{v.name}</h3><p>{v.short}</p><span className="ry2-master-industry-icon" aria-hidden="true">{['⌂','◭','§','◈','✚'][i]}</span><span className="ry2-master-industry-arrow" aria-hidden="true">↗</span>
         </Link>)}</div>
       </div>
@@ -163,16 +163,16 @@ export function HomeExperience(){
           </div>
           <div>
             <span>EXPLORE</span>
-            <Link href="/products">Capabilities</Link>
-            <Link href="/industries">Industries</Link>
-            <Link href="/for-clients">For Clients</Link>
-            <Link href="/for-publishers">For Publishers</Link>
-            <Link href="/about">About Reylix</Link>
+            <Link prefetch={false} href="/products">Capabilities</Link>
+            <Link prefetch={false} href="/industries">Industries</Link>
+            <Link prefetch={false} href="/for-clients">For Clients</Link>
+            <Link prefetch={false} href="/for-publishers">For Publishers</Link>
+            <Link prefetch={false} href="/about">About Reylix</Link>
           </div>
           <div className="ry2-close-legal">
             <span>&copy; 2026 Reylix INC.</span>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+            <Link prefetch={false} href="/privacy">Privacy</Link>
+            <Link prefetch={false} href="/terms">Terms</Link>
           </div>
         </div>
       </div>
