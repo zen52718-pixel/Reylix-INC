@@ -175,6 +175,21 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
 
   let alive=true,visible=true,animation=!reducedMotion,last=0,elapsed=0,frame=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
+  // Pointer parallax and scroll response. A scene that only spins on its own axis still reads
+  // as a video playing in the corner; reacting to the viewer is what makes it feel present.
+  let paraX=0,paraY=0,paraTX=0,paraTY=0,scrollT=0,scrollV=0;
+  const baseCamY=camera.position.y, baseCamZ=camera.position.z;
+  const onWindowPointer=(e:PointerEvent)=>{
+    paraTX=(e.clientX/window.innerWidth-.5)*2;
+    paraTY=(e.clientY/window.innerHeight-.5)*2;
+  };
+  const onWindowScroll=()=>{
+    const h=Math.max(1,window.innerHeight);
+    scrollT=Math.min(1.4,Math.max(0,window.scrollY/h));
+  };
+  window.addEventListener('pointermove',onWindowPointer,{passive:true});
+  window.addEventListener('scroll',onWindowScroll,{passive:true});
+  onWindowScroll();
   const onPointerDown=(e:PointerEvent)=>{if(e.pointerType==='touch'&&e.isPrimary===false)return;drag=true;downX=e.clientX;downY=e.clientY;canvas.setPointerCapture?.(e.pointerId);};
   const onPointerMove=(e:PointerEvent)=>{if(!drag)return;const dx=e.clientX-downX,dy=e.clientY-downY;targetY+=dx*.0043;targetX=Math.max(-.36,Math.min(.36,targetX+dy*.003));downX=e.clientX;downY=e.clientY;};
   const onPointerUp=()=>{drag=false;};
@@ -202,6 +217,16 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     else {rotY+=(targetY-rotY)*.12;rotX+=(targetX-rotX)*.12;sculptures.rotation.set(rotX,rotY,0);}
     for(const orb of orbitalGroups){orb.group.rotation.y=(orb.phase*.07)+(animation?elapsed*orb.speed:0);}
     innerFacet.rotation.set(elapsed*.10,elapsed*.13,elapsed*.08);
+    // Ease toward the pointer rather than tracking it: direct tracking feels twitchy and ties
+    // the scene's motion to the viewer's hand speed.
+    paraX+=(paraTX-paraX)*.045; paraY+=(paraTY-paraY)*.045;
+    scrollV+=(scrollT-scrollV)*.07;
+    camera.position.x=paraX*.62;
+    camera.position.y=baseCamY-paraY*.34-scrollV*1.15;
+    camera.position.z=baseCamZ+scrollV*2.1;
+    camera.lookAt(0,-1.22+scrollV*.55,0);
+    sculptures.position.y=-scrollV*.42;
+    if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
     renderer.render(scene,camera);
     if(!ready){ready=true;onReady();}
   };
@@ -210,6 +235,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     setMotion(enabled:boolean){animation=enabled;},
     destroy(){
       alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();
+      window.removeEventListener('pointermove',onWindowPointer);window.removeEventListener('scroll',onWindowScroll);
       canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);
       canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);canvas.removeEventListener('webglcontextlost',lost);
       scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});

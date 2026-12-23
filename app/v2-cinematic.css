@@ -83,3 +83,36 @@
 .ry2-pre-meta{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.24em;font-weight:700;color:#7d97c4}
 .ry2-pre-meta b{color:#cfe0ff;font-weight:700}
 @media(prefers-reduced-motion:reduce){.ry2-pre{display:none}}
+
+/* ---- interaction ------------------------------------------------------------------- */
+
+/* The index becomes the page's spine once the hero is behind you. */
+.ry2-cine-index{position:fixed;transition:opacity .5s ease,transform .5s ease}
+.ry2-cine-index.is-away{opacity:0;transform:translateY(-50%) translateX(-14px);pointer-events:none}
+.ry2-cine-index span{cursor:default}
+.ry2-cine-index span:hover{color:#b9cfee}
+
+/* Links: a rule that draws itself rather than a colour that merely changes. */
+.ry2-cine-bar a,.ry2-master-secondary{position:relative}
+.ry2-cine-bar a::after,.ry2-master-secondary::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:right center;transition:transform .42s cubic-bezier(.2,.7,.2,1)}
+.ry2-cine-bar a:hover::after,.ry2-master-secondary:hover::after{transform:scaleX(1);transform-origin:left center}
+
+/* Buttons acknowledge the press. */
+.ry2-pill,.ry2-cine-actions a{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease,background-color .25s ease}
+.ry2-pill:hover,.ry2-cine-actions a:hover{transform:translateY(-2px)}
+.ry2-pill:active,.ry2-cine-actions a:active{transform:translateY(0) scale(.975)}
+
+/* Headline words lift slightly under the cursor. */
+.ry2-cine-copy h1{transition:letter-spacing .6s ease}
+.ry2-cine-copy h1:hover{letter-spacing:-.038em}
+
+/* Click mark. */
+.ry2-ripple{position:fixed;z-index:998;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  border:1px solid rgba(154,190,255,.75);pointer-events:none;animation:ry2-ripple .6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ry2-ripple{to{width:76px;height:76px;margin:-38px 0 0 -38px;opacity:0;border-color:rgba(154,190,255,0)}}
+@media(prefers-reduced-motion:reduce){
+  .ry2-ripple{display:none}
+  .ry2-pill,.ry2-cine-actions a,.ry2-cine-copy h1{transition:none}
+  .ry2-cine-bar a::after,.ry2-master-secondary::after{transition:none}
+}

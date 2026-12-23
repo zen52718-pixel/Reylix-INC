@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import OrbitalCore from '@/app/v2-preview/OrbitalCore';
 import { Preloader } from './Preloader';
+import { CineMotion } from './CineMotion';
 import { VERTICALS, INFRASTRUCTURE } from '@/components/marketing/content';
 import { Action, Eyebrow } from './Chrome';
 
@@ -15,6 +16,7 @@ const methods = [
 export function HomeExperience(){
   return <>
     <Preloader />
+    <CineMotion />
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
       <div className="ry2-cine-stage" aria-hidden="true"><OrbitalCore /></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
