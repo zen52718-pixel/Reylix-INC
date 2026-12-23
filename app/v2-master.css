@@ -165,3 +165,63 @@
 @media(prefers-reduced-motion:reduce){.ry2-master-ticker-track,.ry2-master-system-orbit{animation:none!important}.ry2-master-solution-card,.ry2-master-industry-row{transition:none!important}.ry2-master-copy .ry2-h-line{animation:none!important}}
 
 @media(prefers-reduced-motion:no-preference){.ry2-master-environment::after{transform:translate(var(--ry2-pointer-x,0px),var(--ry2-pointer-y,0px));transition:transform .7s ease-out}}
+
+/* ---- the ecosystem, actually cycling ------------------------------------------------
+   This panel describes a loop - attract, engage, qualify, automate, convert - and drew it
+   as five labels standing perfectly still. Now it runs: each stage takes its turn, a pulse
+   leaves the core on the beat, and a point of light travels the inner orbit.
+
+   Deliberately not a third WebGL canvas. Everything below animates transform and opacity
+   only, so it stays on the compositor and costs the GPU nothing measurable, which matters
+   on a page already paying for a 3D hero on machines that can barely afford one. */
+@keyframes ry2-stage-turn{
+  0%,100%{opacity:.58;transform:translateY(0) scale(1)}
+  5%,17% {opacity:1;transform:translateY(-4px) scale(1.04)}
+  23%    {opacity:.58;transform:translateY(0) scale(1)}
+}
+@keyframes ry2-stage-halo{
+  0%,100%{opacity:0}
+  5%,17% {opacity:1}
+  23%    {opacity:0}
+}
+.ry2-master-map-point{opacity:.58;will-change:transform,opacity;
+  animation:ry2-stage-turn 11s cubic-bezier(.4,0,.2,1) infinite}
+.ry2-master-map-point::after{content:'';position:absolute;inset:-1px;border-radius:99px;pointer-events:none;
+  border:1px solid rgba(146,190,255,.85);box-shadow:0 0 20px 1px rgba(79,141,255,.38);opacity:0;
+  animation:ry2-stage-halo 11s cubic-bezier(.4,0,.2,1) infinite}
+.ry2-mp-one,.ry2-mp-one::after{animation-delay:0s}
+.ry2-mp-two,.ry2-mp-two::after{animation-delay:2.2s}
+.ry2-mp-three,.ry2-mp-three::after{animation-delay:4.4s}
+.ry2-mp-four,.ry2-mp-four::after{animation-delay:6.6s}
+.ry2-mp-five,.ry2-mp-five::after{animation-delay:8.8s}
+
+/* A point of light running the inner orbit, so the rings read as motion rather than decor. */
+.ry2-master-orbit-c{animation:ry2-orbitC 13s linear infinite}
+@keyframes ry2-orbitC{to{transform:rotate(360deg)}}
+.ry2-master-orbit-c::after{content:'';position:absolute;top:-4.5px;left:50%;margin-left:-4px;
+  width:8px;height:8px;border-radius:50%;background:#d8e9ff;
+  box-shadow:0 0 16px 4px rgba(122,176,255,.6);pointer-events:none}
+
+/* One pulse per stage: five of these fill the eleven seconds the stages take to come round. */
+.ry2-master-system-sphere::after{content:'';position:absolute;left:50%;top:50%;
+  width:126px;height:126px;margin:-63px 0 0 -63px;border-radius:34px;
+  border:1px solid rgba(130,180,255,.45);pointer-events:none;opacity:0;
+  animation:ry2-core-pulse 2.2s ease-out infinite}
+@keyframes ry2-core-pulse{
+  0%  {opacity:.5;transform:scale(.92)}
+  70% {opacity:0;transform:scale(1.85)}
+  100%{opacity:0;transform:scale(1.85)}
+}
+
+/* Reduced motion gets the same picture at a pace that does not demand attention. */
+@media(prefers-reduced-motion:reduce){
+  .ry2-master-map-point,.ry2-master-map-point::after{animation-duration:26s}
+  .ry2-mp-two,.ry2-mp-two::after{animation-delay:5.2s}
+  .ry2-mp-three,.ry2-mp-three::after{animation-delay:10.4s}
+  .ry2-mp-four,.ry2-mp-four::after{animation-delay:15.6s}
+  .ry2-mp-five,.ry2-mp-five::after{animation-delay:20.8s}
+  .ry2-master-orbit-a{animation-duration:70s}
+  .ry2-master-orbit-b{animation-duration:90s}
+  .ry2-master-orbit-c{animation-duration:40s}
+  .ry2-master-system-sphere::after{animation-duration:5.2s}
+}
