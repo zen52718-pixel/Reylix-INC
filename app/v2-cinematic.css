@@ -3,7 +3,10 @@
    That reads as a document - two columns of content side by side - however good the 3D is.
    Here the scene is the room: it fills the viewport, and everything else sits on top of it. */
 
-.ry2-cine{position:relative;min-height:calc(100svh - 80px);overflow:hidden;background:#04070f;isolation:isolate}
+/* The hero carried its own opaque ground from when the scene lived inside it. With the
+   scene moved behind the document that background sits ON TOP of the world and hid it
+   entirely - the only place the scene still showed was the sliver above the hero. */
+.ry2-cine{position:relative;min-height:calc(100svh - 80px);overflow:hidden;background:transparent;isolation:isolate}
 
 /* The scene, edge to edge and behind everything. */
 .ry2-cine-stage{position:absolute;inset:0;z-index:0}
@@ -185,7 +188,9 @@
    way down, and the sections pass over it. */
 .ry2-world-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
 .ry2-world-layer .rv2,.ry2-world-layer .rv2-world{width:100%;height:100%;min-height:0;max-height:none;background:transparent}
-.ry2-world-layer .rv2-visualControls{display:none}
+.ry2-world-layer .rv2-visualControls,.ry2-world-layer .rv2-world3d .rv2-visualControls{display:none!important}
+/* preview.css loads after this file, so the plain selector lost the cascade and the
+   debug pill stayed on screen over the hero actions. */
 .ry2 > main{position:relative;z-index:1}
 
 /* Sections sit over the world rather than hiding it: solid enough to read, open enough
