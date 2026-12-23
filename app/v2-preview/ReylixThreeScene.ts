@@ -32,21 +32,24 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const lowPower = mobile || softwareLikely || Boolean((navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData);
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({canvas,antialias:!lowPower,alpha:false,powerPreference:lowPower?'low-power':'high-performance',preserveDrawingBuffer:false});
+    renderer = new THREE.WebGLRenderer({canvas,antialias:!lowPower,alpha:true,powerPreference:lowPower?'low-power':'high-performance',preserveDrawingBuffer:false});
   } catch {
     onFailure('WebGL is unavailable');
     return {setMotion:()=>{},destroy:()=>{}};
   }
-  renderer.setClearColor('#060d19', 1);
+  // Transparent: the hero's own gradient shows through. An opaque clear colour painted a
+  // flat rectangle that never matched the page behind it, so the canvas read as a pasted-in box.
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .88;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#060d19');
+  scene.background = null;
   scene.fog = new THREE.FogExp2('#060d19', .027);
   const camera = new THREE.PerspectiveCamera(mobile?38:34,1,.1,80);
-  camera.position.set(0, .55, mobile?10.4:8.95);
+  // Pulled back: at the previous distance the outer rings were cropped by the canvas edges.
+  camera.position.set(0, .55, mobile?11.4:10.2);
   camera.lookAt(0,-.08,0);
 
   // Generated studio lighting: chrome and physically based glass are genuinely reflective.
