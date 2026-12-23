@@ -1,7 +1,10 @@
 /* REYLIX 2.0 / ART DIRECTED EXPERIENCE — all-native CSS, progressively enhanced. */
 .ry2{--m-blue:#9bbdfd;--m-ink:#eaf1ff;--m-edge:rgba(152,182,241,.17);background:#050b16;overflow:clip}
 .ry2-container{width:min(100% - 104px,1450px)}
-.ry2-header{position:sticky;top:0;z-index:120;min-height:79px;background:rgba(5,10,20,.90);border-color:rgba(172,199,245,.1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+/* No backdrop blur here. The header is sticky, so its backdrop is recomposited on every
+   scrolled frame, and behind a background this opaque the blur was never visible - it
+   was pure cost, and on an integrated GPU a large one. */
+.ry2-header{position:sticky;top:0;z-index:120;min-height:79px;background:rgba(5,10,20,.965);border-color:rgba(172,199,245,.1)}
 .ry2-header-inner{min-height:79px}
 .ry2-wordmark{font-size:19px;letter-spacing:.075em!important}
 .ry2-nav-desktop{gap:29px}
@@ -78,7 +81,7 @@
 .ry2-master-system-orbit{position:absolute;width:100%;height:100%;border-radius:50%;border:1px solid rgba(134,182,255,.38);box-shadow:inset 0 0 35px rgba(22,62,145,.08),0 0 29px rgba(43,79,157,.13)}
 .ry2-master-orbit-a{transform:rotateX(58deg) rotateZ(-30deg);animation:ry2-orbitA 25s linear infinite}.ry2-master-orbit-b{width:72%;height:72%;transform:rotateY(70deg) rotateZ(-30deg);border-color:#638bd2;animation:ry2-orbitB 32s linear infinite}.ry2-master-orbit-c{width:46%;height:46%;border-color:#638fe3;box-shadow:0 0 45px rgba(57,117,243,.18)}
 .ry2-master-system-symbol{position:relative;z-index:3;display:grid;place-items:center;width:126px;height:126px;border-radius:28px;background:linear-gradient(135deg,#91d0ff,#3875dd 37%,#163c9a 75%,#0d1948);box-shadow:inset 0 0 25px rgba(194,238,255,.57),0 0 49px rgba(35,115,250,.34),0 21px 28px rgba(0,0,0,.35);transform:rotate(-13deg);color:#eff9ff;font-size:75px;font-weight:950;text-shadow:0 3px 17px #0c326a;border:1px solid rgba(185,226,255,.59)}
-.ry2-master-map-point{position:absolute;display:flex;gap:9px;align-items:center;border:1px solid #325483;border-radius:99px;padding:10px 15px;background:rgba(12,27,51,.94);backdrop-filter:blur(10px);color:#7399d8;font-size:10px;font-weight:720;letter-spacing:.09em;box-shadow:0 6px 24px rgba(1,6,18,.3)}.ry2-master-map-point b{color:#e4f0ff;font-weight:720}
+.ry2-master-map-point{position:absolute;display:flex;gap:9px;align-items:center;border:1px solid #325483;border-radius:99px;padding:10px 15px;background:rgba(12,27,51,.975);color:#7399d8;font-size:10px;font-weight:720;letter-spacing:.09em;box-shadow:0 6px 24px rgba(1,6,18,.3)}.ry2-master-map-point b{color:#e4f0ff;font-weight:720}
 .ry2-mp-one{left:16%;top:27%}.ry2-mp-two{right:13%;top:23%}.ry2-mp-three{left:11%;bottom:22%}.ry2-mp-four{right:10%;bottom:30%}.ry2-mp-five{left:43%;bottom:9%}
 .ry2-master-system-note{padding:55px 48px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 100% 3%,rgba(46,86,181,.19),transparent 55%),#0d1a30;border-left:1px solid rgba(138,169,232,.14)}
 .ry2-master-system-note>span{font-size:10px;letter-spacing:.17em;color:#7aa3ee;font-weight:750}.ry2-master-system-note strong{font-size:clamp(32px,3.3vw,52px);line-height:1.13;letter-spacing:-.065em;margin:31px 0 24px;font-weight:650}.ry2-master-system-note em{color:#9bbbfd;font-style:normal}.ry2-master-system-note p{max-width:280px;font-size:15px;color:#a3b8d9}
