@@ -51,29 +51,6 @@ export function CineMotion() {
       off.push(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); });
     }
 
-    // ---- the index tracks the page and navigates it -----------------------------------
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.ry2-cine-index a')];
-    if (links.length) {
-      const targets = links.map(a => document.querySelector<HTMLElement>(a.getAttribute('href') || ''));
-      const mark = () => {
-        const mid = window.innerHeight * 0.42;
-        let active = -1;
-        targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= mid) active = i; });
-        links.forEach((a, i) => a.classList.toggle('is-on', i === active));
-      };
-      let q = 0;
-      const onScroll = () => { if (!q) q = requestAnimationFrame(() => { q = 0; mark(); }); };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      mark();
-      off.push(() => window.removeEventListener('scroll', onScroll));
-
-      links.forEach(a => {
-        const over = () => { if (cineAudio.isOn()) cineAudio.hover(); };
-        a.addEventListener('pointerenter', over);
-        off.push(() => a.removeEventListener('pointerenter', over));
-      });
-    }
-
     // ---- sound ------------------------------------------------------------------------
     const toggle = document.querySelector<HTMLButtonElement>('[data-sound]');
     if (toggle) {

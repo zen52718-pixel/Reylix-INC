@@ -2,6 +2,7 @@ import Link from 'next/link';
 import OrbitalCore from '@/app/v2-preview/OrbitalCore';
 import { Preloader } from './Preloader';
 import { CineMotion } from './CineMotion';
+import { CineIndex, type IndexEntry } from './CineIndex';
 import { VERTICALS, INFRASTRUCTURE } from '@/components/marketing/content';
 import { Action, Eyebrow } from './Chrome';
 
@@ -13,24 +14,48 @@ const methods = [
   {num:'04',name:'Evolve',subtitle:'MAKE PROGRESS COMPOUND',copy:'Measure what matters, learn from the signals and keep improving the system.'},
 ];
 
+
+const ecosystem = [
+  {name:'Attract', body:'Reach the right demand instead of more of it.'},
+  {name:'Engage', body:'Answer, qualify and route without the wait.'},
+  {name:'Qualify', body:'Separate real opportunity from noise, early.'},
+  {name:'Automate', body:'Remove the manual steps between intent and action.'},
+  {name:'Convert', body:'Turn qualified interest into booked business.'},
+];
+const paths = [
+  {name:'For clients', body:'Acquisition, software and AI systems built around how you actually sell.'},
+  {name:'For publishers', body:'Partnerships for qualified audiences and performance-focused traffic.'},
+];
+const indexEntries: IndexEntry[] = [
+  {key:'principle', label:'PRINCIPLE', anchor:'#approach', kicker:'01 / THE REYLIX PRINCIPLE',
+   title:'One system, not more tools.', lede:'Growth happens when technologies, people and processes move together.',
+   items:ecosystem, cta:{href:'/for-clients', label:'Discover our approach'}},
+  {key:'engineer', label:'ENGINEER', anchor:'#capabilities', kicker:'02 / WHAT WE ENGINEER',
+   title:'Six capabilities. One direction.', lede:'Everything we build is designed to move in sync.',
+   items:INFRASTRUCTURE.map(i=>({name:i.name, body:i.body})), cta:{href:'/products', label:'Explore what we build'}},
+  {key:'operate', label:'OPERATE', anchor:'#industries', kicker:'03 / WHERE WE OPERATE',
+   title:'Built for the real world.', lede:'Different markets, different challenges, the same ambition.',
+   items:VERTICALS.map(v=>({name:v.name, body:v.short})), cta:{href:'/industries', label:'See the industries'}},
+  {key:'method', label:'METHOD', anchor:'#method', kicker:'04 / THE METHOD',
+   title:'From a big idea to a living system.', lede:'Strategy, engineering and execution as one continuous loop.',
+   items:methods.map(m=>({name:m.name, body:m.copy})), cta:{href:'/about', label:'How we work'}},
+  {key:'partner', label:'PARTNER', anchor:'#partner', kicker:'05 / WORK WITH US',
+   title:'Two ways in.', lede:'Whether you need customers or you reach them, there is a route.',
+   items:paths, cta:{href:'/contact', label:'Start a conversation'}},
+];
+
 export function HomeExperience(){
   return <>
     <Preloader />
     <CineMotion />
+    <div className="ry2-world-layer" aria-hidden="true"><OrbitalCore /></div>
     <div className="ry2-cine-track">
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
-      <div className="ry2-cine-stage" aria-hidden="true"><OrbitalCore /></div>
       <div className="ry2-cine-mark" aria-hidden="true">R<span>·</span></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
       <div className="ry2-cine-grain" aria-hidden="true"/>
       <div className="ry2-cine-frame" aria-hidden="true"><i/><i/><i/><i/></div>
-      <nav className="ry2-cine-index" aria-label="Sections on this page">
-        <a href="#approach" data-i="0"><span>PRINCIPLE</span></a>
-        <a href="#capabilities" data-i="1"><span>ENGINEER</span></a>
-        <a href="#industries" data-i="2"><span>OPERATE</span></a>
-        <a href="#method" data-i="3"><span>METHOD</span></a>
-        <a href="#partner" data-i="4"><span>PARTNER</span></a>
-      </nav>
+      <CineIndex entries={indexEntries} />
       <div className="ry2-cine-copy">
         <div className="ry2-cine-beats">
           <div className="ry2-cine-beat is-on" data-beat="0">

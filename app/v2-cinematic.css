@@ -178,3 +178,63 @@
   .ry2-cine-bar a i{animation:none}
   .ry2-ripple{animation-duration:.4s}
 }
+
+/* ---- one world behind the whole page -----------------------------------------------
+   The scene used to live inside the hero and end with it, so every section below was a
+   flat panel on a dead background. Fixed behind the document it keeps running the whole
+   way down, and the sections pass over it. */
+.ry2-world-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+.ry2-world-layer .rv2,.ry2-world-layer .rv2-world{width:100%;height:100%;min-height:0;max-height:none;background:transparent}
+.ry2-world-layer .rv2-visualControls{display:none}
+.ry2 > main{position:relative;z-index:1}
+
+/* Sections sit over the world rather than hiding it: solid enough to read, open enough
+   that the scene glows through at the edges. */
+.ry2-section{background-color:transparent!important;position:relative}
+.ry2-section::before{content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(6,11,22,.80),rgba(6,11,22,.93) 22%,rgba(6,11,22,.93) 78%,rgba(6,11,22,.80))}
+.ry2-master-ticker{position:relative;z-index:1}
+
+/* ---- index as a navigator ----------------------------------------------------------- */
+.ry2-cine-index button{background:none;border:0;cursor:pointer;font:inherit;text-align:left;padding:0;
+  color:rgba(146,172,214,.4);letter-spacing:.24em;font-size:10px;font-weight:700;
+  display:flex;align-items:center;gap:11px;transition:color .4s ease,letter-spacing .4s ease}
+.ry2-cine-index button::before{content:'';width:5px;height:5px;background:currentColor;opacity:0;transition:opacity .4s ease}
+.ry2-cine-index button:hover{color:#c3d8f7}
+.ry2-cine-index button.is-on{color:#dce9ff;letter-spacing:.27em}
+.ry2-cine-index button.is-on::before{opacity:1}
+.ry2-cine-index button.is-open{color:#fff}
+.ry2-cine-index button:focus-visible{outline:2px solid #9cc2ff;outline-offset:5px}
+
+/* The panel. Dark glass so the world stays visible behind what you are reading. */
+.ry2-cine-panel{position:fixed;left:0;top:0;bottom:0;width:min(430px,88vw);z-index:60;
+  background:linear-gradient(180deg,rgba(7,13,26,.96),rgba(5,10,20,.98));
+  border-right:1px solid rgba(149,183,247,.18);backdrop-filter:blur(16px);
+  padding:46px 38px 42px;overflow-y:auto;
+  transform:translateX(-102%);visibility:hidden;
+  transition:transform .52s cubic-bezier(.2,.7,.2,1),visibility .52s}
+.ry2-cine-panel.is-open{transform:none;visibility:visible}
+.ry2-cine-panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  font-size:9.5px;letter-spacing:.22em;font-weight:700;color:#89a5d2;
+  border-bottom:1px solid rgba(149,183,247,.16);padding-bottom:16px}
+.ry2-cine-panel-head button{background:none;border:0;color:#9db6e2;font-size:14px;cursor:pointer;line-height:1;padding:4px}
+.ry2-cine-panel-head button:hover{color:#fff}
+.ry2-cine-panel h2{font-size:clamp(25px,2.4vw,33px);line-height:1.08;letter-spacing:-.035em;
+  color:#fff;margin:26px 0 12px;font-weight:700}
+.ry2-cine-panel-lede{font-size:13.5px;line-height:1.65;color:#aabcd8;margin:0 0 26px}
+.ry2-cine-panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ry2-cine-panel li{padding:15px 0;border-top:1px solid rgba(149,183,247,.13);display:flex;flex-direction:column;gap:5px}
+.ry2-cine-panel li strong{font-size:13px;font-weight:700;color:#e4edfb;letter-spacing:.01em}
+.ry2-cine-panel li span{font-size:12.5px;line-height:1.55;color:#9fb2cf}
+.ry2-cine-panel-cta{display:inline-flex;align-items:center;gap:9px;margin-top:28px;
+  font-size:12px;font-weight:700;letter-spacing:.11em;color:#bcd6ff;text-decoration:none;
+  border:1px solid rgba(149,183,247,.3);border-radius:999px;padding:12px 20px;
+  transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+.ry2-cine-panel-cta:hover{background:rgba(96,142,235,.16);border-color:rgba(160,196,255,.55);color:#fff}
+
+@media(max-width:900px){
+  .ry2-cine-panel{width:100vw;border-right:0;padding:40px 24px 36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ry2-cine-panel{transition:visibility .2s}
+}
