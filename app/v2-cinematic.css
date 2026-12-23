@@ -192,12 +192,25 @@
 /* preview.css loads after this file, so the plain selector lost the cascade and the
    debug pill stayed on screen over the hero actions. */
 .ry2 > main{position:relative;z-index:1}
+/* The footer is a sibling of main, so the world layer - fixed, inside main - painted over
+   it and the whole contact block vanished behind the scene. Lift it above. */
+.ry2 > footer{position:relative;z-index:2}
+/* The index must clear the sections it scrolls past. */
+.ry2-cine-index{z-index:20}
+/* It also needs a rail of its own. The content container is min(100% - 72px, 1450px), so
+   below about 1500px there is no margin to put it in and it lands on top of the cards.
+   Keep it on screen past the hero only where that gutter actually exists; on narrower
+   screens it belongs to the hero, where the copy is centred and leaves it room. */
+.ry2-cine-index{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
+.ry2-cine-index.is-visible{opacity:1;visibility:visible}
 
 /* Sections sit over the world rather than hiding it: solid enough to read, open enough
    that the scene glows through at the edges. */
-.ry2-section{background-color:transparent!important;position:relative}
-.ry2-section::before{content:'';position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgba(6,11,22,.80),rgba(6,11,22,.93) 22%,rgba(6,11,22,.93) 78%,rgba(6,11,22,.80))}
+/* The darkening has to be the section's OWN background, not a pseudo-element behind it.
+   At z-index:-1 the gradient dropped below the world layer, so it darkened nothing and
+   every section below the hero sat on a fully lit scene with its text unreadable. A plain
+   background paints in DOM order, which is after the world layer, so it works. */
+.ry2-section{background-color:rgba(6,11,22,.955)!important;position:relative}
 .ry2-master-ticker{position:relative;z-index:1}
 
 /* ---- index as a navigator ----------------------------------------------------------- */

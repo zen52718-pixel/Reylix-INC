@@ -49,13 +49,13 @@ export function HomeExperience(){
     <Preloader />
     <CineMotion />
     <div className="ry2-world-layer" aria-hidden="true"><OrbitalCore /></div>
+    <CineIndex entries={indexEntries} />
     <div className="ry2-cine-track">
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
       <div className="ry2-cine-mark" aria-hidden="true">R<span>·</span></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
       <div className="ry2-cine-grain" aria-hidden="true"/>
       <div className="ry2-cine-frame" aria-hidden="true"><i/><i/><i/><i/></div>
-      <CineIndex entries={indexEntries} />
       <div className="ry2-cine-copy">
         <div className="ry2-cine-beats">
           <div className="ry2-cine-beat is-on" data-beat="0">

@@ -38,10 +38,20 @@ export function CineIndex({ entries }: { entries: IndexEntry[] }) {
       targets.forEach((get, i) => { const el = get(); if (el && el.getBoundingClientRect().top <= line) n = i; });
       setActive(n);
     };
-    const onScroll = () => { if (!queued) queued = requestAnimationFrame(mark); };
+    // Visible in the hero always; past it only where the layout leaves a side rail, since
+    // the content container runs to 1450px and the index would otherwise sit on the cards.
+    const rail = window.matchMedia('(min-width: 1500px)');
+    const nav = document.querySelector<HTMLElement>('.ry2-cine-index');
+    const show = () => {
+      if (!nav) return;
+      const past = window.scrollY > window.innerHeight * 0.75;
+      nav.classList.toggle('is-visible', !past || rail.matches);
+    };
+    const onScroll = () => { if (!queued) queued = requestAnimationFrame(() => { mark(); show(); }); };
     window.addEventListener('scroll', onScroll, { passive: true });
-    mark();
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
+    mark(); show();
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, [entries]);
 
   // Escape closes; so does a click outside the panel.
