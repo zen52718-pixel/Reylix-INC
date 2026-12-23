@@ -264,22 +264,29 @@
 html.ry2-decked,html.ry2-decked body{overflow:hidden;height:100%}
 html.ry2-decked .ry2-world-layer{z-index:0}
 
-.ry2-deck{position:fixed;left:0;right:0;top:80px;bottom:0;z-index:1}
-.ry2-chapter{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+/* Everything that makes the deck a deck is scoped to the class the controller sets. If
+   that controller never starts - scripting off, a hydration failure, an error earlier in
+   the bundle - the page is an ordinary scrolling page instead of a hero with the rest of
+   the site absolute and hidden behind it. */
+html.ry2-decked .ry2-deck{position:fixed;left:0;right:0;top:80px;bottom:0;z-index:1}
+html.ry2-decked .ry2-chapter{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;justify-content:center;
   opacity:0;visibility:hidden;transform:translateY(34px);
   transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .68s cubic-bezier(.2,.7,.2,1),visibility .6s}
-.ry2-chapter.is-on{opacity:1;visibility:visible;transform:none}
+html.ry2-decked .ry2-chapter.is-on{opacity:1;visibility:visible;transform:none}
+/* Reduced motion gets the same deck without the travel: a cross-fade in place. */
+html.ry2-decked.ry2-still .ry2-chapter{transform:none;transition:opacity .35s linear,visibility .35s}
 /* The chapter owns its own ground; the world shows through only where we open a window. */
-.ry2-chapter > .ry2-section{background-color:transparent!important;padding-block:0!important;min-height:0}
-.ry2-chapter::before{content:'';position:absolute;inset:0;pointer-events:none;
+html.ry2-decked .ry2-chapter > .ry2-section{background-color:transparent!important;padding-block:0!important;min-height:0}
+html.ry2-decked .ry2-chapter::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(5,10,20,.90),rgba(5,10,20,.955) 30%,rgba(5,10,20,.955) 70%,rgba(5,10,20,.90))}
-.ry2-chapter.ry2-chapter-hero::before{background:none}
-.ry2-chapter > *{position:relative;z-index:1}
+html.ry2-decked .ry2-chapter.ry2-chapter-hero::before{background:none}
+html.ry2-decked .ry2-chapter > *{position:relative;z-index:1}
 
-/* progress rail along the bottom */
-.ry2-deck-progress{position:fixed;left:0;right:0;bottom:0;height:2px;z-index:30;background:rgba(140,172,226,.14)}
-.ry2-deck-progress i{display:block;height:100%;background:linear-gradient(90deg,#4f8dff,#9db9ff);
+/* progress rail along the bottom - it measures the deck, so it only exists with one */
+.ry2-deck-progress{display:none}
+html.ry2-decked .ry2-deck-progress{display:block;position:fixed;left:0;right:0;bottom:0;height:2px;z-index:30;background:rgba(140,172,226,.14)}
+html.ry2-decked .ry2-deck-progress i{display:block;height:100%;background:linear-gradient(90deg,#4f8dff,#9db9ff);
   transform-origin:left center;transform:scaleX(calc(var(--ry2-chapter,0) / var(--ry2-chapter-n,1)));
   transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 
@@ -288,17 +295,17 @@ html.ry2-decked .ry2-world-layer{z-index:0}
 html.ry2-decked .ry2-cine-index{opacity:1;visibility:visible}
 
 @media(max-width:900px){
-  .ry2-deck{top:68px}
-  .ry2-chapter{padding-inline:0}
+  html.ry2-decked .ry2-deck{top:68px}
+  html.ry2-decked .ry2-chapter{padding-inline:0}
 }
 
 /* A chapter scrolls inside itself only when its content genuinely does not fit. The hero
    carried a full-viewport min-height plus the ticker, so it always overflowed by a sliver
    and swallowed the wheel instead of advancing the deck. */
-.ry2-chapter-hero{overflow:hidden}
-.ry2-chapter-hero .ry2-cine{min-height:0;height:auto;flex:1 1 auto}
-.ry2-chapter-hero .ry2-master-ticker{flex:0 0 auto}
-.ry2-chapter{scrollbar-width:thin}
+html.ry2-decked .ry2-chapter-hero{overflow:hidden}
+html.ry2-decked .ry2-chapter-hero .ry2-cine{min-height:0;height:auto;flex:1 1 auto}
+html.ry2-decked .ry2-chapter-hero .ry2-master-ticker{flex:0 0 auto}
+html.ry2-decked .ry2-chapter{scrollbar-width:thin}
 
 /* The footer sat above the deck at z-index 2 and swallowed every wheel event before it
    reached the chapters. In the deck its content lives in the closing chapter instead. */
@@ -397,3 +404,9 @@ html.ry2-decked .ry2-master-path{padding:22px}
   html.ry2-decked .ry2-cine-index button[aria-current="true"]{color:#eaf1ff}
 }
 @media(max-width:1099px){ html.ry2-decked .ry2-cine-index{display:none} }
+
+
+/* The index moves the deck and nothing else, so on a page with no deck it would be five
+   dead words. */
+.ry2-cine-index{display:none}
+html.ry2-decked .ry2-cine-index{display:flex}

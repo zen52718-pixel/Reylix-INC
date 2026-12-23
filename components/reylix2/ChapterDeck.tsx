@@ -37,16 +37,24 @@ export function ChapterDeck({ count, onChange }: { count: number; onChange?: (i:
     window.setTimeout(() => { lock.current = false; }, 780);
   }, [count, onChange]);
 
-  // Only lock the document once the deck is actually running. Reduced motion keeps the
-  // ordinary scrolling page: a no-scroll deck is exactly what that setting asks us not to do.
+  // The deck runs for everyone. Reduced motion asks for less movement, not for a different
+  // site, so under it the chapters cross-fade in place with no travel and nothing else
+  // changes. Gating the controller off here while the chapter layout stayed on left the
+  // hero alone on screen with the rest of the page absolute and hidden behind it.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.documentElement.classList.add('ry2-decked');
-    return () => document.documentElement.classList.remove('ry2-decked');
+    const root = document.documentElement;
+    root.classList.add('ry2-decked');
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => root.classList.toggle('ry2-still', mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => {
+      mq.removeEventListener('change', sync);
+      root.classList.remove('ry2-decked', 'ry2-still');
+    };
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const deck = document.querySelector<HTMLElement>('.ry2-deck');
     if (!deck) return;
     const chapters = () => [...deck.querySelectorAll<HTMLElement>('.ry2-chapter')];
