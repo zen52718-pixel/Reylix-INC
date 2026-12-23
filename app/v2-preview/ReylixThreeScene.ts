@@ -198,9 +198,15 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
 
   // Water. A real mirror, not a shiny material: the reflection of the object in the surface
   // is most of what sells the space.
-  const water=new Reflector(new THREE.PlaneGeometry(190,190),{
-    textureWidth:lowPower?192:512, textureHeight:lowPower?192:512,
-    color:new THREE.Color('#0a1c33')});
+  // A real mirror renders the entire scene a second time on every frame. On an integrated
+  // GPU that is the single most expensive thing on the page, and it buys a reflection the
+  // visitor never sees properly because the frame rate it costs makes everything stutter.
+  // Those machines get a still, tinted surface instead.
+  const water: THREE.Object3D = lowPower
+    ? new THREE.Mesh(new THREE.PlaneGeometry(190,190),
+        new THREE.MeshBasicMaterial({color:new THREE.Color('#0a1c33')}))
+    : new Reflector(new THREE.PlaneGeometry(190,190),{
+        textureWidth:512, textureHeight:512, color:new THREE.Color('#0a1c33')});
   water.rotation.x=-Math.PI/2; water.position.y=-2.86; scene.add(water);
   const waterTint=new THREE.Mesh(new THREE.PlaneGeometry(190,190),new THREE.MeshBasicMaterial({
     color:'#061020',transparent:true,opacity:.2,depthWrite:false}));
@@ -234,10 +240,13 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
 
   // Bloom. The single biggest cinematic difference per unit of effort: it is what turns
   // emissive geometry into light in the air rather than bright pixels.
+  // Bloom is five full-screen blur passes. Same reasoning as the mirror: on the hardware
+  // that takes this path it costs more than the glow is worth, so those machines draw the
+  // scene straight to the canvas and skip the composer entirely.
   const composer=new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene,camera));
-  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1), lowPower?.22:.32, .72, .80);
-  composer.addPass(bloom);
+  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1), .32, .72, .80);
+  if(!lowPower) composer.addPass(bloom);
 
   // Reduced motion keeps the scene alive but damps travel and parallax: stillness is not
   // what the setting asks for, large sweeping movement is.
@@ -274,7 +283,8 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
     const cap=lowPower?1:1.3;const budget=lowPower?520000:1250000;
     const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)));
-    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);
+    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    if(!lowPower){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);}
   };
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);resize();
   const lost=(e:Event)=>{e.preventDefault();alive=false;cancelAnimationFrame(frame);onFailure('WebGL context lost');};
@@ -302,14 +312,14 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     camera.lookAt(0,-1.30+scrollV*.75*motionScale,-scrollV*2.2*motionScale);
     sculptures.position.y=.55-scrollV*.28;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
-    composer.render();
+    if(lowPower) renderer.render(scene,camera); else composer.render();
     if(!ready){ready=true;onReady();}
   };
   frame=requestAnimationFrame(render);
   return {
     setMotion(enabled:boolean){animation=enabled;},
     destroy(){
-      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();composer.dispose();water.dispose();
+      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();composer.dispose();(water as Partial<{dispose:()=>void}>).dispose?.();
       window.removeEventListener('pointermove',onWindowPointer);window.removeEventListener('scroll',onWindowScroll);
       canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);
       canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);canvas.removeEventListener('webglcontextlost',lost);
