@@ -234,3 +234,80 @@
   .ry2-master-orbit-c{animation-duration:40s}
   .ry2-master-system-sphere::after{animation-duration:5.2s}
 }
+
+/* ---- page intro art, rebuilt ---------------------------------------------------------
+   These rings were drawn with `border: 29px ridge` and four different border colours, two
+   of them nearly black. A ridge border is a 1990s bevel effect, and on a circle the four
+   colours change at hard 90-degree seams - which is exactly why the whole thing read as a
+   pasted piece of clipart rather than something lit.
+
+   A ring is now a conic gradient with a radial mask cut out of its middle: the light wraps
+   smoothly the whole way round with no seam anywhere, and the thickness is one variable. */
+.ry2-intro-orbit{
+  --ring:27px;
+  border:0;
+  background:conic-gradient(from 198deg,
+    rgba(226,238,255,.96), rgba(150,187,246,.88) 15%, rgba(78,121,193,.62) 33%,
+    rgba(39,68,124,.42) 49%, rgba(96,141,215,.72) 68%, rgba(188,214,255,.94) 86%,
+    rgba(226,238,255,.96));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--ring)),#000 calc(100% - var(--ring)));
+          mask:radial-gradient(farthest-side,transparent calc(100% - var(--ring)),#000 calc(100% - var(--ring)));
+  box-shadow:none;
+  filter:drop-shadow(0 0 30px rgba(64,125,249,.26));
+}
+.ry2-intro-a{animation:ry2-intro-spin-a 46s linear infinite}
+.ry2-intro-b{--ring:19px;animation:ry2-intro-spin-b 61s linear infinite reverse}
+@keyframes ry2-intro-spin-a{to{transform:rotate(389deg) rotateY(50deg)}}
+@keyframes ry2-intro-spin-b{to{transform:rotate(312deg) rotateY(-41deg)}}
+
+/* The centre tile sat under a solid-colour glow, which flattened it against the page. */
+.ry2-intro-center{
+  background:
+    radial-gradient(120% 95% at 24% 16%, rgba(255,255,255,.44), transparent 52%),
+    linear-gradient(142deg,#a8dcff,#2f7ae4 40%,#13246c 84%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 0 26px rgba(130,200,255,.42),
+    0 18px 38px rgba(2,8,24,.5),
+    0 0 70px rgba(49,121,236,.26);
+  border:1px solid rgba(190,223,255,.42);
+}
+
+/* Depth behind the whole intro: a fine grid and a vignette, so the panel has a surface
+   instead of being a flat wash with one glow on it. */
+.ry2-page-intro::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 71px,rgba(140,173,223,.028) 72px),
+    repeating-linear-gradient(90deg,transparent,transparent 71px,rgba(140,173,223,.028) 72px);
+  -webkit-mask:radial-gradient(130% 90% at 72% 42%,#000 18%,transparent 74%);
+          mask:radial-gradient(130% 90% at 72% 42%,#000 18%,transparent 74%);
+}
+.ry2-page-intro::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 110% at 50% 120%, rgba(2,6,16,.55), transparent 60%);
+}
+.ry2-oversized-index{font-size:330px;color:rgba(86,133,224,.042);right:-3%;top:-14%}
+
+/* The wordmark tile was skewed six degrees, which reads as a mistake rather than a style. */
+.ry2-mark{
+  transform:none;
+  background:
+    radial-gradient(118% 92% at 26% 18%, rgba(255,255,255,.42), transparent 54%),
+    linear-gradient(135deg,#bcd9ff 0%,#2a56cc 44%,#0a1740 80%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.46),
+    inset 0 0 11px rgba(126,173,255,.5),
+    0 4px 12px rgba(2,8,24,.45);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ry2-intro-a{animation-duration:150s}
+  .ry2-intro-b{animation-duration:190s}
+}
+
+/* The rings carry rotateY, which does nothing without a perspective to view it through:
+   they were being flattened into concentric circles instead of two orbits crossing. */
+.ry2-intro-art{perspective:1000px;perspective-origin:58% 44%}
+.ry2-intro-a{width:78%;height:78%}
+.ry2-intro-b{width:78%;height:78%;--ring:17px}
