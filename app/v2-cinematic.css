@@ -74,7 +74,7 @@
 @media(prefers-reduced-motion:reduce){.ry2-cine-bar a i{animation:none}}
 
 /* Arrival overlay. */
-.ry2-pre{position:fixed;inset:0;z-index:999;background:#04070f;display:flex;align-items:center;justify-content:center;
+.ry2-pre{position:fixed;inset:0;z-index:999;background:#04070f;display:flex;align-items:center;justify-content:center;pointer-events:none;
   transition:opacity .52s ease,visibility .52s ease}
 .ry2-pre.is-done{opacity:0;visibility:hidden;pointer-events:none}
 .ry2-pre-inner{width:min(360px,74vw);display:flex;flex-direction:column;gap:19px}
@@ -85,7 +85,7 @@
   transform-origin:left center;will-change:transform}
 .ry2-pre-meta{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.24em;font-weight:700;color:#7d97c4}
 .ry2-pre-meta b{color:#cfe0ff;font-weight:700}
-@media(prefers-reduced-motion:reduce){.ry2-pre{display:none}}
+@media(prefers-reduced-motion:reduce){.ry2-pre-track span{transition:none}}
 
 /* ---- interaction ------------------------------------------------------------------- */
 
@@ -409,4 +409,4 @@ html.ry2-decked .ry2-master-path{padding:22px}
 /* The index moves the deck and nothing else, so on a page with no deck it would be five
    dead words. */
 .ry2-cine-index{display:none}
-html.ry2-decked .ry2-cine-index{display:flex}
+@media(min-width:1100px){ html.ry2-decked .ry2-cine-index{display:flex} }

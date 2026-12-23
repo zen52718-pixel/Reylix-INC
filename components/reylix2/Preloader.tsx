@@ -19,23 +19,29 @@ export function Preloader() {
     if (seen) return;
 
     setGone(false);
-    let v = 0, raf = 0, done = false;
+    // Drive the count from the clock, not from frames. Counting per animation frame ties
+    // how long the visitor waits to how fast their machine paints: the slower the device,
+    // the longer this sits over the page - which is backwards, and on a struggling phone
+    // it meant many seconds of an overlay eating every tap.
+    const span = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 2200;
+    const t0 = performance.now();
+    let raf = 0;
+    const finish = () => {
+      setPct(100);
+      setGone(true);
+      try { sessionStorage.setItem('ry2-arrived', '1'); } catch { /* private mode */ }
+    };
+    // A ceiling the counter cannot miss, however badly the main thread is behind.
+    const ceiling = window.setTimeout(finish, span + 900);
     const tick = () => {
-      // Ease toward 100 rather than marching linearly: a steady bar reads as fake, and this
-      // lands near the point the scene is usually ready.
-      v += Math.max(0.5, (100 - v) * 0.028);
-      if (v >= 99.5) { v = 100; done = true; }
-      setPct(Math.round(v));
-      if (!done) raf = requestAnimationFrame(tick);
-      else {
-        window.setTimeout(() => {
-          setGone(true);
-          try { sessionStorage.setItem('ry2-arrived', '1'); } catch { /* private mode */ }
-        }, 520);
-      }
+      const t = Math.min(1, (performance.now() - t0) / span);
+      // Ease out: a straight ramp reads as fake.
+      setPct(Math.round((1 - Math.pow(1 - t, 2.2)) * 100));
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else window.setTimeout(finish, 380);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(ceiling); };
   }, []);
 
   if (gone && pct === 0) return null;

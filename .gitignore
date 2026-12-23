@@ -61,3 +61,11 @@ next-env.d.ts
 # Agent tool scaffolding, same reasoning as the Impeccable skill above.
 /.agents/
 /.codex/
+
+# Agent skills: installed per-machine with `npx skills add`, not shipped to the
+# deploy. 120MB of fonts and reference imagery has no business in a build Hostinger
+# pulls on every push.
+.claude/skills/
+
+# Audit output from the design skill - screenshots and reports, regenerated on demand.
+.taste-skill/
