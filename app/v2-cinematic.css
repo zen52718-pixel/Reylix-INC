@@ -175,10 +175,13 @@
      hero's own message only: beats two and three restate sections further down the page,
      so nothing is lost by dropping them here. */
   .ry2-cine-track{height:auto}
-  .ry2-cine{position:relative;min-height:calc(100svh - 80px);height:auto}
+  /* Returning the copy to normal flow put it at the top of the hero, right across the
+     object. Keep it in the lower band the way the pinned version does. */
+  .ry2-cine{position:relative;min-height:calc(100svh - 80px);height:auto;
+    display:flex;flex-direction:column;justify-content:flex-end}
   .ry2-cine-beats{display:block}
   .ry2-cine-beat{position:static;opacity:1;transform:none;pointer-events:auto}
   .ry2-cine-beat[data-beat="1"],.ry2-cine-beat[data-beat="2"]{display:none}
-  .ry2-cine-copy{position:static;padding:150px 6vw 160px}
+  .ry2-cine-copy{position:static;padding:0 6vw 128px}
   .ry2-cine-pips{display:none}
 }
