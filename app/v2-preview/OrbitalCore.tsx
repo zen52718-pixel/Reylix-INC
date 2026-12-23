@@ -34,7 +34,14 @@ export default function OrbitalCore() {
     const canvas = canvasRef.current;
     const region = regionRef.current;
     if (!canvas || !region) return;
-    if (saving && !requested) return;
+    // Saver/reduced-motion must land on a TERMINAL state. Returning here while the
+    // status is still 'loading' strands the component forever: effect order means this
+    // effect first runs with saving=false (setting 'loading' and starting the import),
+    // then re-runs once saving flips true, disposing that import and returning — so
+    // neither onReady nor onFailure ever fires and the badge reads INITIALIZING 3D
+    // for the rest of the session. Set the fallback before returning, and only mark
+    // 'loading' once we are actually committed to loading.
+    if (saving && !requested) { setStatus('fallback'); return; }
     setStatus('loading');
 
     // Three.js code is split into a separate client chunk to avoid blocking the rest of the site.
