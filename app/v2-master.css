@@ -311,3 +311,21 @@
 .ry2-intro-art{perspective:1000px;perspective-origin:58% 44%}
 .ry2-intro-a{width:78%;height:78%}
 .ry2-intro-b{width:78%;height:78%;--ring:17px}
+
+/* The industry pages' water sits behind the intro's content and fades out before it
+   reaches the text, so nothing has to be read against a moving surface. */
+.ry2-intro-waves{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ry2-intro-waves canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  transition:opacity 1.1s ease;
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 20%,#000 100%);
+          mask:linear-gradient(180deg,transparent 0,#000 20%,#000 100%)}
+.ry2-intro-waves canvas.is-live{opacity:1}
+@media(max-width:760px){.ry2-intro-waves canvas.is-live{opacity:.75}}
+
+/* The headline and its paragraph sit over the water on the left. A scrim keeps the page's
+   own ground under the text while the surface stays legible on the right, so nothing has
+   to be read against moving water. */
+.ry2-page-intro .ry2-intro-waves::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(96deg,#0a1729 0,rgba(10,23,41,.92) 26%,rgba(10,23,41,.45) 46%,transparent 62%);
+}

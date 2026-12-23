@@ -1,0 +1,175 @@
+import * as THREE from 'three';
+
+/**
+ * A field of moving water for the industry pages.
+ *
+ * Deliberately not the hero's scene. That one carries a mirror, bloom, an environment map
+ * and physical materials, and it manages eleven frames a second on an integrated GPU. This
+ * is one plane with one shader: no lights, no post-processing, no second render pass. The
+ * whole cost is a few thousand vertices and a short fragment program.
+ *
+ * Each industry gets its own water, because the page is about a different kind of work:
+ * long heavy swells where decisions take months, quick ripples where the jobs are small
+ * and many, something nearly still where the pace is deliberate.
+ */
+export type WavePreset = {
+  amp: number;      // wave height
+  freq: number;     // how close together
+  speed: number;    // how fast they travel
+  chop: number;     // >1 peaks the crests, <1 rounds them
+  deep: string;
+  shallow: string;
+  crest: string;
+};
+
+export const WAVE_PRESETS: Record<string, WavePreset> = {
+  // High-value transactions, long decision cycles: long, slow, heavy swells.
+  'real-estate':   { amp:1.30, freq:0.52, speed:0.30, chop:1.50, deep:'#0c2a55', shallow:'#4287de', crest:'#d8e9ff' },
+  // Many small jobs, quick turnaround: short, brisk, frequent.
+  'home-services': { amp:0.52, freq:1.75, speed:0.95, chop:0.90, deep:'#0d2545', shallow:'#4f95e2', crest:'#e0efff' },
+  // Deliberate and weighty: almost still, with depth under it.
+  'legal':         { amp:1.55, freq:0.36, speed:0.15, chop:1.95, deep:'#0c1b3c', shallow:'#3662ad', crest:'#c0d2f2' },
+  // Regular and dependable: even, repeating, no surprises.
+  'insurance':     { amp:0.85, freq:0.92, speed:0.45, chop:1.00, deep:'#0c2341', shallow:'#4180c0', crest:'#d6e6fa' },
+  // A calm, breathing rhythm.
+  'healthcare':    { amp:0.70, freq:0.70, speed:0.34, chop:0.80, deep:'#0a2c3d', shallow:'#359bb6', crest:'#d4f4fa' },
+};
+
+const VERT = `
+uniform float uTime, uAmp, uFreq, uSpeed, uChop;
+varying float vH;
+varying float vDist;
+void main(){
+  vec3 p = position;
+  float t = uTime * uSpeed;
+  float h = 0.0;
+  h += sin(p.x * uFreq * 0.35 + t * 1.00) * 1.00;
+  h += sin(p.y * uFreq * 0.27 - t * 0.80) * 0.75;
+  h += sin((p.x * 0.6 + p.y * 0.8) * uFreq * 0.55 + t * 1.45) * 0.45;
+  h += sin((p.x * 0.9 - p.y * 0.4) * uFreq * 0.95 - t * 2.00) * 0.22;
+  h /= 2.42;
+  h = sign(h) * pow(abs(h), uChop);
+  p.z = h * uAmp;
+  vH = h;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vDist = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const FRAG = `
+precision mediump float;
+uniform vec3 uDeep, uShallow, uCrest;
+varying float vH;
+varying float vDist;
+void main(){
+  float k = clamp(vH * 0.5 + 0.5, 0.0, 1.0);
+  vec3 c = mix(uDeep, uShallow, smoothstep(0.10, 0.88, k));
+  c = mix(c, uCrest, smoothstep(0.62, 0.99, k) * 0.72);
+  // A dark line in the troughs gives the swell an edge to read against.
+  c = mix(c * 0.62, c, smoothstep(0.02, 0.34, k));
+  // Fade into the page rather than ending on a hard edge at the horizon.
+  float fog = clamp((vDist - 19.0) / 52.0, 0.0, 1.0);
+  c = mix(c, uDeep * 0.45, fog);
+  gl_FragColor = vec4(c, (1.0 - fog * 0.88));
+}`;
+
+export type WavesController = { destroy: () => void };
+
+export function createIndustryWaves(opts: {
+  canvas: HTMLCanvasElement;
+  container: HTMLElement;
+  preset: WavePreset;
+  reducedMotion: boolean;
+  onReady?: () => void;
+  onFailure?: (reason: string) => void;
+}): WavesController {
+  const { canvas, container, preset, reducedMotion, onReady, onFailure } = opts;
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    onFailure?.('WebGL unavailable');
+    return { destroy: () => {} };
+  }
+  renderer.setClearColor(0x000000, 0);
+
+  const mobile = window.matchMedia('(max-width: 760px)').matches;
+  const fewCores = (navigator.hardwareConcurrency ?? 8) <= 4;
+  const light = mobile || fewCores;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 90);
+  camera.position.set(0, 2.45, 5.6);
+  camera.lookAt(0, -0.15, -12);
+
+  const segX = light ? 86 : 150;
+  const segY = light ? 56 : 96;
+  const geo = new THREE.PlaneGeometry(74, 48, segX, segY);
+  const uniforms = {
+    uTime: { value: 0 },
+    uAmp: { value: preset.amp },
+    uFreq: { value: preset.freq },
+    uSpeed: { value: preset.speed * (reducedMotion ? 0.32 : 1) },
+    uChop: { value: preset.chop },
+    uDeep: { value: new THREE.Color(preset.deep) },
+    uShallow: { value: new THREE.Color(preset.shallow) },
+    uCrest: { value: new THREE.Color(preset.crest) },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms, vertexShader: VERT, fragmentShader: FRAG,
+    transparent: true, depthWrite: false,
+  });
+  const water = new THREE.Mesh(geo, mat);
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, -0.55, -13);
+  scene.add(water);
+
+  let alive = true, visible = true, frame = 0, last = 0, elapsed = 0;
+
+  // Only draw while the section it belongs to is on screen.
+  const observer = new IntersectionObserver(e => { visible = e[0]?.isIntersecting ?? false; }, { threshold: 0, rootMargin: '140px' });
+  observer.observe(container);
+
+  const resize = () => {
+    const r = container.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, light ? 1 : 1.3);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(container);
+  resize();
+
+  const lost = (e: Event) => { e.preventDefault(); alive = false; cancelAnimationFrame(frame); onFailure?.('WebGL context lost'); };
+  canvas.addEventListener('webglcontextlost', lost);
+
+  let ready = false;
+  const render = (now: number) => {
+    if (!alive) return;
+    frame = requestAnimationFrame(render);
+    if (!visible || document.hidden) return;
+    if (last && now - last < 32) return;
+    const dt = last ? Math.min((now - last) * 0.001, 0.05) : 0;
+    last = now;
+    elapsed += dt;
+    uniforms.uTime.value = elapsed;
+    renderer.render(scene, camera);
+    if (!ready) { ready = true; onReady?.(); }
+  };
+  frame = requestAnimationFrame(render);
+
+  return {
+    destroy() {
+      alive = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      ro.disconnect();
+      canvas.removeEventListener('webglcontextlost', lost);
+      geo.dispose(); mat.dispose(); renderer.dispose();
+    },
+  };
+}

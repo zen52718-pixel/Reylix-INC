@@ -39,7 +39,7 @@ const verticalFocus:Record<string,string[]> = {
   'healthcare':['Trust-centered digital experiences','Inquiry routing and scheduling support','Human-first communications and privacy-aware design'],
 };
 export function IndustryDetailPage({slug}:{slug:string}){const v=VERTICALS.find(x=>x.slug===slug);if(!v)return null;const focus=verticalFocus[slug]??[];return <>
-  <PageIntro index="02" label={`INDUSTRIES / ${v.name.toUpperCase()}`} title={v.name+' systems'} emphasis="built around people." description={v.detail} cta={{href:`/contact?industry=${encodeURIComponent(v.name)}`,label:`Discuss ${v.name}`}}/>
+  <PageIntro index="02" label={`INDUSTRIES / ${v.name.toUpperCase()}`} title={v.name+' systems'} emphasis="built around people." description={v.detail} cta={{href:`/contact?industry=${encodeURIComponent(v.name)}`,label:`Discuss ${v.name}`}} waves={slug}/>
   <section className="ry2-section ry2-detail-section"><div className="ry2-container ry2-detail-layout"><div><Eyebrow>THE CHALLENGE</Eyebrow><h2>Every inquiry<br/>has a <em>journey.</em></h2><p>What happens after someone responds matters just as much as the first click. We design the experience around your team, your audience and the decisions that need to happen.</p></div><div className="ry2-detail-points">{focus.map((x,i)=><article key={x}><span>0{i+1}</span><h3>{x}</h3><p>Designed as a connected part of acquisition, qualification, conversion and follow-up.</p></article>)}</div></div></section>
   <InfoBanner label={`LET'S TALK ${v.name.toUpperCase()}`} title="Your business deserves a system built for its market." copy="Share the problems you are trying to solve and we’ll explore the right approach." href={`/contact?industry=${encodeURIComponent(v.name)}`} button="Start the conversation"/>
 </>}

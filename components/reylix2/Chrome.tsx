@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ADDRESS_LINES, CONTACT_EMAIL, PUBLISHER_EMAIL, VERTICALS } from '@/components/marketing/content';
+import { IndustryWaves } from './IndustryWaves';
 
 const LINKS = [
   { href: '/products', label: 'Solutions' },
@@ -39,6 +40,6 @@ export function ChromeFooter() {
 
 export function Eyebrow({children,index}:{children:React.ReactNode,index?:string}){return <p className="ry2-kicker">{index&&<span className="ry2-index">{index}</span>}{children}</p>}
 export function Action({href,children,ghost=false}:{href:string,children:React.ReactNode,ghost?:boolean}){return <Link prefetch={false} className={'ry2-pill '+(ghost?'ry2-pill-ghost':'ry2-pill-blue')} href={href}>{children}<span aria-hidden="true">↗</span></Link>}
-export function PageIntro({index,label,title,emphasis,description,cta}:{index:string,label:string,title:string,emphasis?:string,description:string,cta?:{href:string;label:string}}){return <section className="ry2-page-intro"><div className="ry2-page-light" aria-hidden="true"/><div className="ry2-container ry2-intro-grid"><div><Eyebrow index={index}>{label}</Eyebrow><h1>{title}{emphasis&&<><br/><em>{emphasis}</em></>}</h1><p>{description}</p>{cta&&<Action href={cta.href}>{cta.label}</Action>}</div><div className="ry2-intro-art" aria-hidden="true"><div className="ry2-intro-orbit ry2-intro-a"/><div className="ry2-intro-orbit ry2-intro-b"/><span className="ry2-intro-center">R<span>•</span></span><div className="ry2-intro-ring-label">REYLIX / CONNECTED SYSTEMS</div></div></div><span className="ry2-oversized-index" aria-hidden="true">{index}</span></section>}
+export function PageIntro({index,label,title,emphasis,description,cta,waves}:{index:string,label:string,title:string,emphasis?:string,description:string,cta?:{href:string;label:string},waves?:string}){return <section className="ry2-page-intro"><div className="ry2-page-light" aria-hidden="true"/>{waves&&<IndustryWaves slug={waves}/>}<div className="ry2-container ry2-intro-grid"><div><Eyebrow index={index}>{label}</Eyebrow><h1>{title}{emphasis&&<><br/><em>{emphasis}</em></>}</h1><p>{description}</p>{cta&&<Action href={cta.href}>{cta.label}</Action>}</div><div className="ry2-intro-art" aria-hidden="true"><div className="ry2-intro-orbit ry2-intro-a"/><div className="ry2-intro-orbit ry2-intro-b"/><span className="ry2-intro-center">R<span>•</span></span><div className="ry2-intro-ring-label">REYLIX / CONNECTED SYSTEMS</div></div></div><span className="ry2-oversized-index" aria-hidden="true">{index}</span></section>}
 export function SectionTitle({eyebrow,headline,accent,description}:{eyebrow:string,headline:string,accent?:string,description?:string}){return <div className="ry2-section-title"><Eyebrow>{eyebrow}</Eyebrow><h2>{headline}{accent&&<> <em>{accent}</em></>}</h2>{description&&<p>{description}</p>}</div>}
 export const VerticalIndex = VERTICALS;
