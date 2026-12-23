@@ -3,6 +3,7 @@ import OrbitalCore from '@/app/v2-preview/OrbitalCore';
 import { Preloader } from './Preloader';
 import { CineMotion } from './CineMotion';
 import { CineIndex, type IndexEntry } from './CineIndex';
+import { ChapterDeck } from './ChapterDeck';
 import { VERTICALS, INFRASTRUCTURE } from '@/components/marketing/content';
 import { Action, Eyebrow } from './Chrome';
 
@@ -15,33 +16,12 @@ const methods = [
 ];
 
 
-const ecosystem = [
-  {name:'Attract', body:'Reach the right demand instead of more of it.'},
-  {name:'Engage', body:'Answer, qualify and route without the wait.'},
-  {name:'Qualify', body:'Separate real opportunity from noise, early.'},
-  {name:'Automate', body:'Remove the manual steps between intent and action.'},
-  {name:'Convert', body:'Turn qualified interest into booked business.'},
-];
-const paths = [
-  {name:'For clients', body:'Acquisition, software and AI systems built around how you actually sell.'},
-  {name:'For publishers', body:'Partnerships for qualified audiences and performance-focused traffic.'},
-];
 const indexEntries: IndexEntry[] = [
-  {key:'principle', label:'PRINCIPLE', anchor:'#approach', kicker:'01 / THE REYLIX PRINCIPLE',
-   title:'One system, not more tools.', lede:'Growth happens when technologies, people and processes move together.',
-   items:ecosystem, cta:{href:'/for-clients', label:'Discover our approach'}},
-  {key:'engineer', label:'ENGINEER', anchor:'#capabilities', kicker:'02 / WHAT WE ENGINEER',
-   title:'Six capabilities. One direction.', lede:'Everything we build is designed to move in sync.',
-   items:INFRASTRUCTURE.map(i=>({name:i.name, body:i.body})), cta:{href:'/products', label:'Explore what we build'}},
-  {key:'operate', label:'OPERATE', anchor:'#industries', kicker:'03 / WHERE WE OPERATE',
-   title:'Built for the real world.', lede:'Different markets, different challenges, the same ambition.',
-   items:VERTICALS.map(v=>({name:v.name, body:v.short})), cta:{href:'/industries', label:'See the industries'}},
-  {key:'method', label:'METHOD', anchor:'#method', kicker:'04 / THE METHOD',
-   title:'From a big idea to a living system.', lede:'Strategy, engineering and execution as one continuous loop.',
-   items:methods.map(m=>({name:m.name, body:m.copy})), cta:{href:'/about', label:'How we work'}},
-  {key:'partner', label:'PARTNER', anchor:'#partner', kicker:'05 / WORK WITH US',
-   title:'Two ways in.', lede:'Whether you need customers or you reach them, there is a route.',
-   items:paths, cta:{href:'/contact', label:'Start a conversation'}},
+  {key:'principle', label:'PRINCIPLE', anchor:'#approach',     chapter:1},
+  {key:'engineer',  label:'ENGINEER',  anchor:'#capabilities', chapter:2},
+  {key:'operate',   label:'OPERATE',   anchor:'#industries',   chapter:3},
+  {key:'method',    label:'METHOD',    anchor:'#method',       chapter:4},
+  {key:'partner',   label:'PARTNER',   anchor:'#partner',      chapter:5},
 ];
 
 export function HomeExperience(){
@@ -49,8 +29,11 @@ export function HomeExperience(){
     <Preloader />
     <CineMotion />
     <div className="ry2-world-layer" aria-hidden="true"><OrbitalCore /></div>
+    <ChapterDeck count={7} />
+    <div className="ry2-deck-progress" aria-hidden="true"><i/></div>
     <CineIndex entries={indexEntries} />
-    <div className="ry2-cine-track">
+    <div className="ry2-deck">
+    <div className="ry2-chapter ry2-chapter-hero is-on" data-chapter="0">
     <section className="ry2-cine" aria-labelledby="ry2-master-title">
       <div className="ry2-cine-mark" aria-hidden="true">R<span>·</span></div>
       <div className="ry2-cine-veil" aria-hidden="true"/>
@@ -82,10 +65,11 @@ export function HomeExperience(){
         <span className="ry2-cine-right">NEW YORK · WORLDWIDE OPERATIONS</span>
       </div>
     </section>
+    <div className="ry2-master-ticker" aria-label="Technology and growth capabilities"><div className="ry2-master-ticker-track">{['AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES','ACQUISITION SYSTEMS','CONNECTED CRM','AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES'].map((v,i)=><span key={i}><b>✦</b>{v}</span>)}</div></div>
     </div>
 
-    <div className="ry2-master-ticker" aria-label="Technology and growth capabilities"><div className="ry2-master-ticker-track">{['AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES','ACQUISITION SYSTEMS','CONNECTED CRM','AI & INTELLIGENCE','SOFTWARE DEVELOPMENT','AUTOMATION','DIGITAL EXPERIENCES'].map((v,i)=><span key={i}><b>✦</b>{v}</span>)}</div></div>
 
+    <div className="ry2-chapter" data-chapter="1">
     <section id="approach" className="ry2-section ry2-master-manifesto">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="01 /">THE REYLIX PRINCIPLE</Eyebrow><span>BETTER SYSTEMS. GREATER POSSIBILITY.</span></div>
@@ -103,7 +87,9 @@ export function HomeExperience(){
         </div>
       </div>
     </section>
+    </div>
 
+    <div className="ry2-chapter" data-chapter="2">
     <section className="ry2-section ry2-master-solutions" id="capabilities">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="02 /">WHAT WE ENGINEER</Eyebrow><Link href="/products">EXPLORE ALL CAPABILITIES <span>↗</span></Link></div>
@@ -116,7 +102,9 @@ export function HomeExperience(){
         </Link>)}</div>
       </div>
     </section>
+    </div>
 
+    <div className="ry2-chapter" data-chapter="3">
     <section className="ry2-section ry2-master-industries" id="industries">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="03 /">WHERE WE OPERATE</Eyebrow><Link href="/industries">VIEW ALL INDUSTRIES <span>↗</span></Link></div>
@@ -126,7 +114,9 @@ export function HomeExperience(){
         </Link>)}</div>
       </div>
     </section>
+    </div>
 
+    <div className="ry2-chapter" data-chapter="4">
     <section className="ry2-section ry2-master-process" id="method">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="04 /">THE METHOD</Eyebrow><span>BUILT TO KEEP MOVING</span></div>
@@ -134,7 +124,9 @@ export function HomeExperience(){
         <div className="ry2-master-process-steps">{methods.map(m=><article key={m.num}><div className="ry2-master-process-num"><span>{m.num}</span><i/></div><span className="ry2-master-process-label">{m.subtitle}</span><h3>{m.name}</h3><p>{m.copy}</p></article>)}</div>
       </div>
     </section>
+    </div>
 
+    <div className="ry2-chapter" data-chapter="5">
     <section className="ry2-section ry2-master-partner" id="partner">
       <div className="ry2-container">
         <div className="ry2-master-section-head"><Eyebrow index="05 /">WORK WITH US</Eyebrow><span>ONE NETWORK. TWO PATHWAYS.</span></div>
@@ -144,7 +136,47 @@ export function HomeExperience(){
         </div>
       </div>
     </section>
+    </div>
 
-    <section className="ry2-section ry2-master-closing"><div className="ry2-master-closing-halo" aria-hidden="true"/><div className="ry2-container"><Eyebrow>YOUR NEXT CHAPTER STARTS HERE</Eyebrow><h2>What could we<br/><em>build together?</em></h2><p>Tell us where you&apos;re headed. We&apos;ll help connect the systems that get you there.</p><Action href="/contact">Let&apos;s make it happen</Action><span className="ry2-master-closing-index" aria-hidden="true">R/</span></div></section>
+    <div className="ry2-chapter" data-chapter="6">
+    <section className="ry2-section ry2-master-closing">
+      <div className="ry2-master-closing-halo" aria-hidden="true"/>
+      <div className="ry2-container ry2-close-grid">
+        <div>
+          <Eyebrow>YOUR NEXT CHAPTER STARTS HERE</Eyebrow>
+          <h2>What could we<br/><em>build together?</em></h2>
+          <p>Tell us where you&apos;re headed. We&apos;ll help connect the systems that get you there.</p>
+          <Action href="/contact">Let&apos;s make it happen</Action>
+        </div>
+        {/* The page no longer scrolls, so the footer has nowhere to sit. Its content lives
+            here instead - one copy, on the screen people actually reach. */}
+        <div className="ry2-close-details">
+          <div>
+            <span>GET IN TOUCH</span>
+            <a href="mailto:info@reylixinc.com">info@reylixinc.com</a>
+            <a href="mailto:publishers@reylixinc.com">publishers@reylixinc.com</a>
+          </div>
+          <div>
+            <span>BASED IN</span>
+            <address>159 Avis Street<br/>Rochester, NY 14615<br/>USA</address>
+          </div>
+          <div>
+            <span>EXPLORE</span>
+            <Link href="/products">Capabilities</Link>
+            <Link href="/industries">Industries</Link>
+            <Link href="/for-clients">For Clients</Link>
+            <Link href="/for-publishers">For Publishers</Link>
+            <Link href="/about">About Reylix</Link>
+          </div>
+          <div className="ry2-close-legal">
+            <span>&copy; 2026 Reylix INC.</span>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    </div>
   </>;
 }

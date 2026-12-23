@@ -256,3 +256,131 @@
 @media(prefers-reduced-motion:reduce){
   .ry2-cine-panel{transition:visibility .2s}
 }
+
+/* ---- chapter deck -------------------------------------------------------------------
+   The document stops scrolling and chapters take the viewport one at a time. Everything
+   stays in the DOM - hidden with opacity and visibility, never display:none - so what a
+   crawler and a screen reader see is the whole page, not the one screen on show. */
+html.ry2-decked,html.ry2-decked body{overflow:hidden;height:100%}
+html.ry2-decked .ry2-world-layer{z-index:0}
+
+.ry2-deck{position:fixed;left:0;right:0;top:80px;bottom:0;z-index:1}
+.ry2-chapter{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateY(34px);
+  transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .68s cubic-bezier(.2,.7,.2,1),visibility .6s}
+.ry2-chapter.is-on{opacity:1;visibility:visible;transform:none}
+/* The chapter owns its own ground; the world shows through only where we open a window. */
+.ry2-chapter > .ry2-section{background-color:transparent!important;padding-block:0!important;min-height:0}
+.ry2-chapter::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,20,.90),rgba(5,10,20,.955) 30%,rgba(5,10,20,.955) 70%,rgba(5,10,20,.90))}
+.ry2-chapter.ry2-chapter-hero::before{background:none}
+.ry2-chapter > *{position:relative;z-index:1}
+
+/* progress rail along the bottom */
+.ry2-deck-progress{position:fixed;left:0;right:0;bottom:0;height:2px;z-index:30;background:rgba(140,172,226,.14)}
+.ry2-deck-progress i{display:block;height:100%;background:linear-gradient(90deg,#4f8dff,#9db9ff);
+  transform-origin:left center;transform:scaleX(calc(var(--ry2-chapter,0) / var(--ry2-chapter-n,1)));
+  transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+
+/* In the deck the index is the chapter navigator, so it always has a place and never
+   collides: content can no longer run past it. */
+html.ry2-decked .ry2-cine-index{opacity:1;visibility:visible}
+
+@media(max-width:900px){
+  .ry2-deck{top:68px}
+  .ry2-chapter{padding-inline:0}
+}
+
+/* A chapter scrolls inside itself only when its content genuinely does not fit. The hero
+   carried a full-viewport min-height plus the ticker, so it always overflowed by a sliver
+   and swallowed the wheel instead of advancing the deck. */
+.ry2-chapter-hero{overflow:hidden}
+.ry2-chapter-hero .ry2-cine{min-height:0;height:auto;flex:1 1 auto}
+.ry2-chapter-hero .ry2-master-ticker{flex:0 0 auto}
+.ry2-chapter{scrollbar-width:thin}
+
+/* The footer sat above the deck at z-index 2 and swallowed every wheel event before it
+   reached the chapters. In the deck its content lives in the closing chapter instead. */
+html.ry2-decked .ry2-footer{display:none}
+
+.ry2-close-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:7%;align-items:center}
+.ry2-close-details{display:grid;grid-template-columns:1fr 1fr;gap:30px 34px;font-size:13px}
+.ry2-close-details > div{display:flex;flex-direction:column;gap:9px}
+.ry2-close-details span{font-size:9.5px;letter-spacing:.2em;font-weight:700;color:#7f9ac6}
+.ry2-close-details a{color:#cfe0ff;text-decoration:none;transition:color .25s ease}
+.ry2-close-details a:hover{color:#fff}
+.ry2-close-details address{font-style:normal;line-height:1.7;color:#9db0cd}
+.ry2-close-legal{grid-column:1 / -1;flex-direction:row!important;gap:22px;align-items:center;
+  border-top:1px solid rgba(149,183,247,.14);padding-top:18px;color:#8097bd;font-size:11.5px}
+@media(max-width:1024px){
+  .ry2-close-grid{grid-template-columns:1fr;gap:38px}
+  .ry2-close-details{gap:24px 26px}
+}
+
+/* ---- fitting a chapter to one screen ------------------------------------------------
+   These blocks were laid out for a page you scroll through, so the card heights and
+   section padding assume there is always more room below. In the deck there is not: a
+   chapter that overflows has to be scrolled inside itself before it will advance, which
+   breaks the rhythm the deck exists for. Compact them here only. */
+html.ry2-decked .ry2-chapter .ry2-container{padding-block:0}
+html.ry2-decked .ry2-master-section-head{padding-bottom:14px;margin-bottom:18px}
+html.ry2-decked .ry2-chapter h2{font-size:clamp(30px,3.5vw,54px)!important;line-height:1.02}
+
+/* capabilities: six tall cards became three rows of 350px */
+html.ry2-decked .ry2-master-solutions-grid{gap:11px}
+html.ry2-decked .ry2-master-solution-card{min-height:0;padding:17px 18px}
+html.ry2-decked .ry2-master-solution-art{display:none}
+html.ry2-decked .ry2-master-solution-card h3{font-size:19px;margin:0 0 5px}
+html.ry2-decked .ry2-master-solution-card p{font-size:12.5px;line-height:1.5}
+html.ry2-decked .ry2-master-solutions-heading{margin-bottom:16px}
+html.ry2-decked .ry2-master-solutions-heading p{display:none}
+
+/* industries: five 164px rows plus a heading */
+html.ry2-decked .ry2-master-industry-row{min-height:0;padding-block:13px;gap:20px}
+html.ry2-decked .ry2-master-industry-icon{display:none}
+html.ry2-decked .ry2-master-industries-heading{margin-bottom:14px}
+html.ry2-decked .ry2-master-industries-heading p{display:none}
+
+/* method and partner need less on short screens */
+html.ry2-decked .ry2-master-process-steps{gap:14px}
+html.ry2-decked .ry2-master-process-steps article p{font-size:12.5px;line-height:1.5}
+html.ry2-decked .ry2-master-process-heading p{display:none}
+html.ry2-decked .ry2-master-path{padding:22px}
+
+@media(max-width:900px){
+  html.ry2-decked .ry2-master-solutions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  html.ry2-decked .ry2-master-solution-card{grid-column:span 1;padding:13px}
+  html.ry2-decked .ry2-master-solution-card h3{font-size:15px}
+  html.ry2-decked .ry2-master-solution-card p{font-size:11px}
+  html.ry2-decked .ry2-master-process-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Short viewports have less to give than narrow ones, and laptop screens are short. */
+@media(max-height:820px){
+  html.ry2-decked .ry2-chapter h2{font-size:clamp(26px,3vw,42px)!important}
+  html.ry2-decked .ry2-master-solution-card{padding:12px 14px}
+  html.ry2-decked .ry2-master-solution-card h3{font-size:16px}
+  html.ry2-decked .ry2-master-solution-card p{font-size:11.5px;line-height:1.45}
+  html.ry2-decked .ry2-master-solutions-grid{gap:8px}
+  html.ry2-decked .ry2-master-section-head{padding-bottom:10px;margin-bottom:12px}
+  html.ry2-decked .ry2-master-industry-row{padding-block:9px}
+  html.ry2-decked .ry2-master-path{padding:16px}
+}
+@media(max-width:900px){
+  html.ry2-decked .ry2-master-path{padding:14px}
+  html.ry2-decked .ry2-master-path h2{font-size:22px!important}
+  html.ry2-decked .ry2-master-path p{font-size:12px;line-height:1.5}
+  html.ry2-decked .ry2-close-details{font-size:12px;gap:16px 18px}
+}
+
+/* The index needs a lane of its own, not a corner of the content. In the deck the content
+   area starts after it, which is the arrangement the reference uses and the only one where
+   a fixed left rail and a full-width grid can both exist without overlapping. */
+@media(min-width:1100px){
+  html.ry2-decked .ry2-deck{left:168px}
+  html.ry2-decked .ry2-cine-index{left:44px}
+}
+@media(max-width:1099px){
+  html.ry2-decked .ry2-cine-index{display:none}
+}
