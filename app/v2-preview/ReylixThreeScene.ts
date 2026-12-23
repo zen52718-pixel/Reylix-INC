@@ -301,7 +301,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // what the setting asks for, large sweeping movement is.
   const motionScale = reducedMotion ? .28 : 1;
   let alive=true,visible=true,animation=true,last=0,elapsed=0,frame=0;
-  let sampled=0,samples=0;
+  let samples=0,slow=0,quick=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
   // Pointer parallax and scroll response. A scene that only spins on its own axis still reads
   // as a video playing in the corner; reacting to the viewer is what makes it feel present.
@@ -354,11 +354,18 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     const dt=last?Math.min((now-last)*.001,.055):0;
     // Watch the real cost of a frame and trade resolution for smoothness, or back again.
     if(last){
-      sampled+=now-last; samples++;
-      if(samples>=70){
-        const avg=sampled/samples; sampled=0; samples=0;
-        const want = avg>42 ? Math.max(.55,qualityScale*.82)
-                   : avg<19 ? Math.min(1,qualityScale*1.12)
+      // Count slow frames rather than averaging them. A mean is dragged up by the odd
+      // 300ms stall - a browser doing something else for a moment - and on the machine
+      // this was measured on that was costing a third of the resolution for a scene whose
+      // typical frame was a comfortable 19ms. What matters is how often it is slow, not
+      // how bad the worst moment was.
+      const d=now-last; samples++;
+      if(d>40) slow++; else if(d<25) quick++;
+      if(samples>=80){
+        const slowShare=slow/samples, quickShare=quick/samples;
+        samples=0; slow=0; quick=0;
+        const want = slowShare>0.34 ? Math.max(.55,qualityScale*.84)
+                   : quickShare>0.9 ? Math.min(1,qualityScale*1.1)
                    : qualityScale;
         if(Math.abs(want-qualityScale)>.02){ qualityScale=want; resize(); }
       }
