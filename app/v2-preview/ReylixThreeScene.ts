@@ -3,6 +3,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export type ReylixThreeOptions = {
   canvas: HTMLCanvasElement;
@@ -45,12 +49,21 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = null;
-  scene.fog = new THREE.FogExp2('#060d19', .027);
+  // Opaque sky. While the canvas was a boxed column this had to stay transparent or it
+  // painted a rectangle on the page; full bleed means the scene owns the viewport, and a
+  // graded sky is what gives the valley a top and a distance.
+  const skyCan=document.createElement('canvas');skyCan.width=4;skyCan.height=256;
+  const sctx=skyCan.getContext('2d');
+  if(sctx){const g=sctx.createLinearGradient(0,0,0,256);
+    g.addColorStop(0,'#040812');g.addColorStop(.42,'#071327');g.addColorStop(.72,'#0b2345');g.addColorStop(1,'#071021');
+    sctx.fillStyle=g;sctx.fillRect(0,0,4,256);}
+  const skyTex=new THREE.CanvasTexture(skyCan);skyTex.colorSpace=THREE.SRGBColorSpace;
+  scene.background=skyTex;
+  scene.fog = new THREE.FogExp2('#0b1d3a', .0098);
   const camera = new THREE.PerspectiveCamera(mobile?38:34,1,.1,80);
   // Pulled back: at the previous distance the outer rings were cropped by the canvas edges.
-  camera.position.set(0, .60, mobile?12.9:11.3);
-  camera.lookAt(0,-1.46,0);
+  camera.position.set(0, -.15, mobile?17.5:15.5);
+  camera.lookAt(0,-1.30,0);
 
   // Generated studio lighting: chrome and physically based glass are genuinely reflective.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -61,6 +74,10 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   pmrem.dispose();
 
   scene.add(new THREE.AmbientLight('#25456f',.38));
+  // Sky/ground bounce so the ridges have form, and a long raking light so they have edges.
+  scene.add(new THREE.HemisphereLight('#345f9c','#04070e',.82));
+  const rake=new THREE.DirectionalLight('#a8caff',1.75);rake.position.set(-9,3.4,4.5);scene.add(rake);
+  const rake2=new THREE.DirectionalLight('#5f8de0',.8);rake2.position.set(11,2.6,3);scene.add(rake2);
   const key = new THREE.DirectionalLight('#bcd5ff',1.4);key.position.set(-3.0,5.2,6.4);scene.add(key);
   const cyan = new THREE.PointLight('#2872f6',23,15);cyan.position.set(2.6,1.5,3.3);scene.add(cyan);
   const rim = new THREE.PointLight('#7360e9',17,13);rim.position.set(-3.4,2.1,-2.5);scene.add(rim);
@@ -119,19 +136,10 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const backGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.5),new THREE.MeshBasicMaterial({color:'#1e5de9',transparent:true,opacity:.16,depthWrite:false}));backGlow.position.z=1.021;crystal.add(backGlow);
 
   // Cinematic architectural gallery and floor, all rendered with Three.js.
-  const architecture=new THREE.Group();scene.add(architecture);
+  // (the old tube-and-pillar backdrop is gone: the terrain is the environment now)
   const archMat=new THREE.MeshStandardMaterial({color:'#0b172b',metalness:.35,roughness:.65,envMapIntensity:.12});
   const accentMat=new THREE.MeshBasicMaterial({color:'#2e72d3',transparent:true,opacity:.18,depthWrite:false});
-  const archCurve=(depth:number,size:number)=>{
-    const pts:THREE.Vector3[]=[];
-    for(let i=0;i<=32;i++){const a=Math.PI-i*Math.PI/32;pts.push(new THREE.Vector3(size*Math.cos(a),-2.5+size*.98*Math.sin(a),depth));}
-    return new THREE.CatmullRomCurve3(pts);
-  };
-  [-8.5,-11,-14].forEach((depth,i)=>{
-    architecture.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve(depth,4.45),48,.16,8,false),archMat));
-    const archGlow=new THREE.Mesh(new THREE.TubeGeometry(archCurve(depth-.08,4.28),48,.018,6,false),accentMat);architecture.add(archGlow);
-    for(const x of [-4.35,4.35]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.16,3.5,.24),archMat);pillar.position.set(x,-.85,depth);architecture.add(pillar)}
-  });
+
   // The floor was an opaque 70x70 plane. Against a transparent canvas it filled the
   // whole frame with a flat slab, so the 3D still read as a dark box pasted onto the
   // hero however the renderer cleared. Fade it radially and keep it small enough that
@@ -144,6 +152,49 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   if(ctx){const radial=ctx.createRadialGradient(64,64,1,64,64,64);radial.addColorStop(0,'rgba(34,95,232,0.45)');radial.addColorStop(.36,'rgba(15,52,151,0.16)');radial.addColorStop(1,'rgba(0,20,77,0)');ctx.fillStyle=radial;ctx.fillRect(0,0,128,128)}
   const glowTex=new THREE.CanvasTexture(canvasGrad);
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(6.7,4.0),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.61}));glow.rotation.x=-Math.PI/2;glow.position.y=-2.716;scene.add(glow);
+  // ---------------------------------------------------------------------------------
+  // The world. Rings suspended in empty black read as an object on a page; ridges, a water
+  // line and a horizon read as somewhere you are standing. This is the difference, and it
+  // is geometry, not post-processing.
+  const hash=(x:number,y:number)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);};
+  const vnoise=(x:number,y:number)=>{
+    const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+    const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+    const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);
+    return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v;
+  };
+  const fbm=(x:number,y:number)=>{let s=0,amp=.5,f=1;for(let o=0;o<4;o++){s+=vnoise(x*f,y*f)*amp;f*=2.03;amp*=.5;}return s;};
+
+  const TERR_SEG = lowPower?96:168;
+  const terrainGeo=new THREE.PlaneGeometry(190,190,TERR_SEG,TERR_SEG);
+  {
+    const pos=terrainGeo.attributes.position as THREE.BufferAttribute;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i), y=pos.getY(i);
+      // A corridor: the floor stays low near the centre so the object has air around it,
+      // and the ground climbs away on both sides into ridges.
+      const d=Math.abs(x);
+      const ridge=Math.pow(Math.max(0,(d-5.2)/16),1.5)*8.5;
+      const far=Math.max(0,(-y-10)/40);
+      const n=fbm(x*.055+11,y*.055+4)*3.1 + fbm(x*.17,y*.17)*.85;
+      pos.setZ(i, ridge + far*1.6 + n*(.45+ridge*.3));
+    }
+    pos.needsUpdate=true; terrainGeo.computeVertexNormals();
+  }
+  const terrain=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({
+    color:'#1c3f70',roughness:.86,metalness:.06,flatShading:false}));
+  terrain.rotation.x=-Math.PI/2; terrain.position.y=-3.15; scene.add(terrain);
+
+  // Water. A real mirror, not a shiny material: the reflection of the object in the surface
+  // is most of what sells the space.
+  const water=new Reflector(new THREE.PlaneGeometry(190,190),{
+    textureWidth:lowPower?256:1024, textureHeight:lowPower?256:1024,
+    color:new THREE.Color('#0a1c33')});
+  water.rotation.x=-Math.PI/2; water.position.y=-2.86; scene.add(water);
+  const waterTint=new THREE.Mesh(new THREE.PlaneGeometry(190,190),new THREE.MeshBasicMaterial({
+    color:'#061020',transparent:true,opacity:.2,depthWrite:false}));
+  waterTint.rotation.x=-Math.PI/2; waterTint.position.y=-2.855; scene.add(waterTint);
+
   // Atmosphere. Full bleed means the scene IS the room, so it needs air in it: a drifting
   // dust field for depth cues, and a horizon far enough back to read as a place rather than
   // a backdrop. Neither was worth having while the canvas was a boxed column.
@@ -159,11 +210,8 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const ambientDust=new THREE.Points(ambientDustGeo,new THREE.PointsMaterial({color:'#8fc4ff',size:.035,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));
   scene.add(ambientDust);
 
-  const horizonFade=document.createElement('canvas');horizonFade.width=128;horizonFade.height=128;
-  const hctx=horizonFade.getContext('2d');
-  if(hctx){const hr=hctx.createRadialGradient(64,64,1,64,64,64);hr.addColorStop(0,'rgba(255,255,255,.85)');hr.addColorStop(.45,'rgba(255,255,255,.4)');hr.addColorStop(1,'rgba(255,255,255,0)');hctx.fillStyle=hr;hctx.fillRect(0,0,128,128)}
-  const horizon=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:'#0a1b36',transparent:true,depthWrite:false,opacity:.85,alphaMap:new THREE.CanvasTexture(horizonFade)}));
-  horizon.rotation.x=-Math.PI/2;horizon.position.y=-2.78;scene.add(horizon);
+  // (the former flat horizon plane is gone: the terrain is the horizon now)
+
 
   const haze=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.3),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.25}));haze.position.set(0,.15,-3.4);scene.add(haze);
 
@@ -172,6 +220,13 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   for(let i=0;i<particleCount;i++){const phi=i*2.39996;const radius=2.0+.9*((i*37%71)/71);positions[3*i]=Math.cos(phi)*radius;positions[3*i+1]=Math.sin(phi)*radius*.92;positions[3*i+2]=((i*17%83)/83)*3.2-1.6;}
   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({size:.025,color:'#a2ceff',transparent:true,opacity:.53,depthWrite:false,blending:THREE.AdditiveBlending}));sculptures.add(dust);
+
+  // Bloom. The single biggest cinematic difference per unit of effort: it is what turns
+  // emissive geometry into light in the air rather than bright pixels.
+  const composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1), lowPower?.22:.32, .72, .80);
+  composer.addPass(bloom);
 
   let alive=true,visible=true,animation=!reducedMotion,last=0,elapsed=0,frame=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
@@ -201,7 +256,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
     const cap=lowPower?1:1.45;const budget=lowPower?650000:1650000;
     const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)));
-    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);
   };
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);resize();
   const lost=(e:Event)=>{e.preventDefault();alive=false;cancelAnimationFrame(frame);onFailure('WebGL context lost');};
@@ -221,20 +276,22 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     // the scene's motion to the viewer's hand speed.
     paraX+=(paraTX-paraX)*.045; paraY+=(paraTY-paraY)*.045;
     scrollV+=(scrollT-scrollV)*.07;
-    camera.position.x=paraX*.62;
-    camera.position.y=baseCamY-paraY*.34-scrollV*1.15;
-    camera.position.z=baseCamZ+scrollV*2.1;
-    camera.lookAt(0,-1.46+scrollV*.55,0);
-    sculptures.position.y=-scrollV*.42;
+    // Travel: scrolling flies the camera down the corridor and lowers it toward the water,
+    // so the ridges pass and the reflection comes up to meet the object.
+    camera.position.x=paraX*.62+Math.sin(scrollV*1.1)*.5;
+    camera.position.y=baseCamY-paraY*.34-scrollV*.95;
+    camera.position.z=baseCamZ-scrollV*6.4;
+    camera.lookAt(0,-1.30+scrollV*.75,-scrollV*2.2);
+    sculptures.position.y=.55-scrollV*.28;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
-    renderer.render(scene,camera);
+    composer.render();
     if(!ready){ready=true;onReady();}
   };
   frame=requestAnimationFrame(render);
   return {
     setMotion(enabled:boolean){animation=enabled;},
     destroy(){
-      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();
+      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();composer.dispose();water.dispose();
       window.removeEventListener('pointermove',onWindowPointer);window.removeEventListener('scroll',onWindowScroll);
       canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);
       canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);canvas.removeEventListener('webglcontextlost',lost);
