@@ -170,9 +170,15 @@
   .ry2-cine-bar>*:not(:nth-child(2)){display:none}
 }
 @media(prefers-reduced-motion:reduce){
+  /* No pin, so there is no scroll position to advance the beats with. Stacking all three
+     piled them on top of each other inside an absolutely positioned copy block. Show the
+     hero's own message only: beats two and three restate sections further down the page,
+     so nothing is lost by dropping them here. */
   .ry2-cine-track{height:auto}
-  .ry2-cine{position:relative}
-  .ry2-cine-beat{opacity:1;transform:none;position:static;pointer-events:auto}
+  .ry2-cine{position:relative;min-height:calc(100svh - 80px);height:auto}
   .ry2-cine-beats{display:block}
-  .ry2-cine-beat+.ry2-cine-beat{margin-top:46px}
+  .ry2-cine-beat{position:static;opacity:1;transform:none;pointer-events:auto}
+  .ry2-cine-beat[data-beat="1"],.ry2-cine-beat[data-beat="2"]{display:none}
+  .ry2-cine-copy{position:static;padding:150px 6vw 160px}
+  .ry2-cine-pips{display:none}
 }
