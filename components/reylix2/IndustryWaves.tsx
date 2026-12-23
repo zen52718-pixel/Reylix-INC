@@ -38,7 +38,7 @@ export function IndustryWaves({ slug }: { slug: string }) {
   }, [slug]);
 
   return (
-    <div ref={hostRef} className="ry2-intro-waves" aria-hidden="true">
+    <div ref={hostRef} className={'ry2-intro-waves' + (live ? ' is-live' : '')} aria-hidden="true">
       <canvas ref={canvasRef} className={live ? 'is-live' : ''} />
     </div>
   );

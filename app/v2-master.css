@@ -329,3 +329,9 @@
   content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(96deg,#0a1729 0,rgba(10,23,41,.92) 26%,rgba(10,23,41,.45) 46%,transparent 62%);
 }
+
+/* Once the real object is turning in the canvas, the CSS rings behind it would be a second
+   copy of the same idea. They stay in the markup as the fallback for anything without
+   WebGL, and step aside the moment the scene reports itself live. */
+.ry2-intro-waves.is-live ~ .ry2-container .ry2-intro-orbit,
+.ry2-intro-waves.is-live ~ .ry2-container .ry2-intro-center{opacity:0;transition:opacity .8s ease}

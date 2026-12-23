@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /**
  * A field of moving water for the industry pages.
@@ -125,6 +126,81 @@ export function createIndustryWaves(opts: {
   water.position.set(0, -0.55, -13);
   scene.add(water);
 
+  // Something turning above the water, because a sea on its own is a backdrop and these
+  // pages were asked for the same moving, three-dimensional object the homepage has.
+  //
+  // Shaded by a hand-written fragment program rather than real lights: a fixed light
+  // direction, a rim term and nothing else. No lights in the scene, no shadow maps, no
+  // environment map - the three things that make the homepage's object expensive.
+  const SHADE_V = `
+    varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+    void main(){
+      vUv = uv;
+      vN = normalize(normalMatrix * normal);
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const SHADE_F = `
+    precision mediump float;
+    uniform vec3 uLit, uDark, uRim;
+    uniform sampler2D uMap;
+    uniform float uUseMap;
+    varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+    void main(){
+      vec3 l = normalize(vec3(-0.45, 0.72, 0.52));
+      float d = clamp(dot(normalize(vN), l) * 0.5 + 0.5, 0.0, 1.0);
+      float rim = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.4);
+      vec3 c = mix(uDark, uLit, smoothstep(0.18, 0.95, d));
+      c += uRim * rim * 0.75;
+      if (uUseMap > 0.5) {
+        vec4 m = texture2D(uMap, vUv);
+        c = mix(c, vec3(0.96, 0.98, 1.0), m.a * 0.92);
+      }
+      gl_FragColor = vec4(c, 1.0);
+    }`;
+  // The brand mark, drawn once into a texture so every face of the cube carries it.
+  const markTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const g = cv.getContext('2d');
+    if (g) {
+      g.clearRect(0, 0, 256, 256);
+      g.fillStyle = '#fff';
+      g.font = '700 170px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('R', 128, 138);
+    }
+    const t = new THREE.CanvasTexture(cv);
+    t.anisotropy = 2;
+    return t;
+  })();
+
+  const shade = (lit: string, dark: string, rim: string, mark = false) => new THREE.ShaderMaterial({
+    uniforms: {
+      uLit:{value:new THREE.Color(lit)}, uDark:{value:new THREE.Color(dark)}, uRim:{value:new THREE.Color(rim)},
+      uMap:{value:markTex}, uUseMap:{value:mark?1:0},
+    },
+    vertexShader: SHADE_V, fragmentShader: SHADE_F,
+  });
+
+  const core = new THREE.Group();
+  core.position.set(2.35, 1.35, -4.1);
+  core.scale.setScalar(0.82);
+  scene.add(core);
+
+  const tube = light ? 8 : 12, arc = light ? 52 : 86;
+  const ringMat = shade('#cfe2ff', '#17305e', '#8fb8f5');
+  const cube = new THREE.Mesh(
+    new RoundedBoxGeometry(1.5, 1.5, 1.5, 3, 0.16) as unknown as THREE.BufferGeometry,
+    shade('#7cb0f8', '#0f2a5c', '#cfe4ff', true),
+  );
+  core.add(cube);
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.045, tube, arc), ringMat);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.032, tube, arc), ringMat);
+  ringA.rotation.set(1.18, 0.3, 0);
+  ringB.rotation.set(-0.55, 0.9, 0.4);
+  core.add(ringA, ringB);
+
   let alive = true, visible = true, frame = 0, last = 0, elapsed = 0;
 
   // Only draw while the section it belongs to is on screen.
@@ -157,6 +233,12 @@ export function createIndustryWaves(opts: {
     last = now;
     elapsed += dt;
     uniforms.uTime.value = elapsed;
+    const turn = reducedMotion ? 0.3 : 1;
+    core.rotation.y = elapsed * 0.26 * turn;
+    core.rotation.x = Math.sin(elapsed * 0.21 * turn) * 0.13;
+    core.position.y = 1.35 + Math.sin(elapsed * 0.42 * turn) * 0.14;
+    ringA.rotation.z = elapsed * 0.33 * turn;
+    ringB.rotation.z = -elapsed * 0.24 * turn;
     renderer.render(scene, camera);
     if (!ready) { ready = true; onReady?.(); }
   };
@@ -169,7 +251,10 @@ export function createIndustryWaves(opts: {
       observer.disconnect();
       ro.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
-      geo.dispose(); mat.dispose(); renderer.dispose();
+      geo.dispose(); mat.dispose();
+      core.traverse(o=>{const m=o as THREE.Mesh; m.geometry?.dispose?.(); (m.material as THREE.Material)?.dispose?.();});
+      markTex.dispose();
+      renderer.dispose();
     },
   };
 }

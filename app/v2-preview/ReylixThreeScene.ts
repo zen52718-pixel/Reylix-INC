@@ -47,7 +47,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const lowPower = mobile || softwareLikely || fewCores || Boolean((navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData);
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({canvas,antialias:!lowPower,alpha:true,powerPreference:lowPower?'low-power':'high-performance',preserveDrawingBuffer:false});
+    renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:lowPower?'low-power':'high-performance',preserveDrawingBuffer:false});
   } catch {
     onFailure('WebGL is unavailable');
     return {setMotion:()=>{},destroy:()=>{}};
@@ -176,7 +176,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   };
   const fbm=(x:number,y:number)=>{let s=0,amp=.5,f=1;for(let o=0;o<4;o++){s+=vnoise(x*f,y*f)*amp;f*=2.03;amp*=.5;}return s;};
 
-  const TERR_SEG = lowPower?96:168;
+  const TERR_SEG = lowPower?148:168;
   const terrainGeo=new THREE.PlaneGeometry(190,190,TERR_SEG,TERR_SEG);
   {
     const pos=terrainGeo.attributes.position as THREE.BufferAttribute;
@@ -204,13 +204,62 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // Those machines get a still, tinted surface instead.
   const water: THREE.Object3D = lowPower
     ? new THREE.Mesh(new THREE.PlaneGeometry(190,190),
-        new THREE.MeshBasicMaterial({color:new THREE.Color('#0a1c33')}))
+        new THREE.MeshBasicMaterial({color:new THREE.Color('#0a1c33'),transparent:true,opacity:.80}))
     : new Reflector(new THREE.PlaneGeometry(190,190),{
         textureWidth:512, textureHeight:512, color:new THREE.Color('#0a1c33')});
   water.rotation.x=-Math.PI/2; water.position.y=-2.86; scene.add(water);
   const waterTint=new THREE.Mesh(new THREE.PlaneGeometry(190,190),new THREE.MeshBasicMaterial({
     color:'#061020',transparent:true,opacity:.2,depthWrite:false}));
   waterTint.rotation.x=-Math.PI/2; waterTint.position.y=-2.855; scene.add(waterTint);
+
+  // A reflection without a mirror, and a glow without a bloom pass.
+  //
+  // The Reflector renders the entire scene a second time every frame, and bloom is five
+  // full-screen blurs. On an integrated GPU those two cost the scene most of its frame
+  // rate, and losing them cost the scene most of its look. Neither trade was necessary:
+  // what the reflection actually shows is the object, and what bloom actually adds around
+  // it is a halo. Both of those can be drawn directly for the price of a few quads.
+  let echo: THREE.Object3D | null = null;
+  const glowMats: THREE.SpriteMaterial[] = [];
+  if (lowPower) {
+    // Turned through half a circle rather than scaled by -1: a negative scale flips
+    // winding order and breaks culling and lighting on the copy.
+    const holder = new THREE.Group();
+    holder.rotation.x = Math.PI;
+    holder.position.y = -5.72;
+    scene.add(holder);
+    echo = new THREE.Group();
+    holder.add(echo);
+    const copy = crystal.clone(true);
+    copy.position.copy(crystal.position);
+    echo.add(copy);
+
+    const glowTex = (() => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const g = cv.getContext('2d');
+      if (g) {
+        const rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        rg.addColorStop(0, 'rgba(164,212,255,0.92)');
+        rg.addColorStop(0.34, 'rgba(84,152,250,0.34)');
+        rg.addColorStop(1, 'rgba(36,104,232,0)');
+        g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+      }
+      return new THREE.CanvasTexture(cv);
+    })();
+    for (const [size, opacity] of [[6.4, 0.20], [3.1, 0.26]] as const) {
+      const mat = new THREE.SpriteMaterial({
+        map: glowTex, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, opacity,
+      });
+      glowMats.push(mat);
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(size, size, 1);
+      // Behind the object, not over it: bloom surrounds a bright thing, it does not
+      // wash it out, and additive sprites drawn last would do exactly that.
+      sprite.renderOrder = -2;
+      crystal.add(sprite);
+    }
+  }
 
   // Atmosphere. Full bleed means the scene IS the room, so it needs air in it: a drifting
   // dust field for depth cues, and a horizon far enough back to read as a place rather than
@@ -233,7 +282,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const haze=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.3),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.25}));haze.position.set(0,.15,-3.4);scene.add(haze);
 
   // Deterministic floating sparks with a modest draw cost.
-  const particleCount=lowPower?42:110;const positions=new Float32Array(particleCount*3);
+  const particleCount=lowPower?96:110;const positions=new Float32Array(particleCount*3);
   for(let i=0;i<particleCount;i++){const phi=i*2.39996;const radius=2.0+.9*((i*37%71)/71);positions[3*i]=Math.cos(phi)*radius;positions[3*i+1]=Math.sin(phi)*radius*.92;positions[3*i+2]=((i*17%83)/83)*3.2-1.6;}
   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({size:.025,color:'#a2ceff',transparent:true,opacity:.53,depthWrite:false,blending:THREE.AdditiveBlending}));sculptures.add(dust);
@@ -252,6 +301,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // what the setting asks for, large sweeping movement is.
   const motionScale = reducedMotion ? .28 : 1;
   let alive=true,visible=true,animation=true,last=0,elapsed=0,frame=0;
+  let sampled=0,samples=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
   // Pointer parallax and scroll response. A scene that only spins on its own axis still reads
   // as a video playing in the corner; reacting to the viewer is what makes it feel present.
@@ -279,10 +329,16 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // is a real mirror) on every frame for the entire scroll. Draw it where it can be seen.
   const gate=activeArea??container;
   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;},{threshold:0,rootMargin:'120px'});observer.observe(gate);
+  // How much resolution this machine can afford is not something that can be guessed from
+  // a core count or a GPU string, and guessing it wrong in either direction is what has
+  // been wrong with this scene: too low and it looks soft, too high and it stutters. So
+  // start at a good setting and let the scene measure itself - the loop below raises and
+  // lowers this between 55% and 100% according to the frame times it actually gets.
+  let qualityScale = 1;
   const resize=()=>{
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
-    const cap=lowPower?1:1.3;const budget=lowPower?520000:1250000;
-    const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)));
+    const cap=lowPower?1.4:1.5;const budget=lowPower?1150000:1500000;
+    const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)))*qualityScale;
     renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     if(!lowPower){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);}
   };
@@ -294,9 +350,22 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     if(!alive)return;
     frame=requestAnimationFrame(render);
     if(!visible||document.hidden)return;
-    if(last && now-last<(lowPower?46:31))return;
-    const dt=last?Math.min((now-last)*.001,.055):0;last=now;
+    if(last && now-last<31)return;
+    const dt=last?Math.min((now-last)*.001,.055):0;
+    // Watch the real cost of a frame and trade resolution for smoothness, or back again.
+    if(last){
+      sampled+=now-last; samples++;
+      if(samples>=70){
+        const avg=sampled/samples; sampled=0; samples=0;
+        const want = avg>42 ? Math.max(.55,qualityScale*.82)
+                   : avg<19 ? Math.min(1,qualityScale*1.12)
+                   : qualityScale;
+        if(Math.abs(want-qualityScale)>.02){ qualityScale=want; resize(); }
+      }
+    }
+    last=now;
     if(animation){elapsed+=dt;rotY+=(targetY-rotY)*.04;rotX+=(targetX-rotX)*.045;sculptures.rotation.set(rotX+Math.sin(elapsed*.24)*.032,rotY+Math.sin(elapsed*.165)*.34,0);}
+    if(echo){echo.position.copy(sculptures.position);echo.rotation.copy(sculptures.rotation);}
     else {rotY+=(targetY-rotY)*.12;rotX+=(targetX-rotX)*.12;sculptures.rotation.set(rotX,rotY,0);}
     for(const orb of orbitalGroups){orb.group.rotation.y=(orb.phase*.07)+(animation?elapsed*orb.speed:0);}
     innerFacet.rotation.set(elapsed*.10,elapsed*.13,elapsed*.08);
@@ -319,7 +388,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   return {
     setMotion(enabled:boolean){animation=enabled;},
     destroy(){
-      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();composer.dispose();(water as Partial<{dispose:()=>void}>).dispose?.();
+      alive=false;cancelAnimationFrame(frame);observer.disconnect();resizeObserver.disconnect();composer.dispose();for(const m of glowMats){m.map?.dispose();m.dispose();}(water as Partial<{dispose:()=>void}>).dispose?.();
       window.removeEventListener('pointermove',onWindowPointer);window.removeEventListener('scroll',onWindowScroll);
       canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);
       canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);canvas.removeEventListener('webglcontextlost',lost);
