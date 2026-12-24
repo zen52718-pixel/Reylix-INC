@@ -77,9 +77,9 @@
 .ry2-master-system-display{display:grid;grid-template-columns:1.3fr .7fr;min-height:505px;margin-top:108px;border:1px solid rgba(115,160,231,.15);border-radius:24px;overflow:hidden;background:#091323}
 .ry2-master-system-map{position:relative;overflow:hidden;min-height:505px;background:radial-gradient(circle at 47% 48%,rgba(58,104,220,.20) 0,rgba(17,40,87,.11) 30%,transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 67px,rgba(140,173,223,.027) 68px),repeating-linear-gradient(90deg,transparent,transparent 67px,rgba(140,173,223,.027) 68px),#071326}
 .ry2-master-system-label{position:absolute;top:27px;left:28px;font-size:9px;font-weight:750;letter-spacing:.16em;color:#7f9fcc}
-.ry2-master-system-sphere{position:absolute;width:310px;height:310px;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;perspective:800px}
-.ry2-master-system-orbit{position:absolute;width:100%;height:100%;border-radius:50%;border:1px solid rgba(134,182,255,.38);box-shadow:inset 0 0 35px rgba(22,62,145,.08),0 0 29px rgba(43,79,157,.13)}
-.ry2-master-orbit-a{transform:rotateX(58deg) rotateZ(-30deg);animation:ry2-orbitA 25s linear infinite}.ry2-master-orbit-b{width:72%;height:72%;transform:rotateY(70deg) rotateZ(-30deg);border-color:#638bd2;animation:ry2-orbitB 32s linear infinite}.ry2-master-orbit-c{width:46%;height:46%;border-color:#638fe3;box-shadow:0 0 45px rgba(57,117,243,.18)}
+.ry2-master-system-sphere{position:absolute;width:310px;height:310px;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;perspective:800px;background:radial-gradient(circle at 50% 50%,rgba(43,79,157,.20) 0,rgba(43,79,157,.10) 46%,transparent 68%)}
+.ry2-master-system-orbit{position:absolute;width:100%;height:100%;border-radius:50%;border:1px solid rgba(134,182,255,.38)}
+.ry2-master-orbit-a{transform:rotateX(58deg) rotateZ(-30deg);animation:ry2-orbitA 25s linear infinite}.ry2-master-orbit-b{width:72%;height:72%;transform:rotateY(70deg) rotateZ(-30deg);border-color:#638bd2;animation:ry2-orbitB 32s linear infinite}.ry2-master-orbit-c{width:46%;height:46%;border-color:#638fe3}
 .ry2-master-system-symbol{position:relative;z-index:3;display:grid;place-items:center;width:126px;height:126px;border-radius:28px;background:linear-gradient(135deg,#91d0ff,#3875dd 37%,#163c9a 75%,#0d1948);box-shadow:inset 0 0 25px rgba(194,238,255,.57),0 0 49px rgba(35,115,250,.34),0 21px 28px rgba(0,0,0,.35);transform:rotate(-13deg);color:#eff9ff;font-size:75px;font-weight:950;text-shadow:0 3px 17px #0c326a;border:1px solid rgba(185,226,255,.59)}
 .ry2-master-map-point{position:absolute;display:flex;gap:9px;align-items:center;border:1px solid #325483;border-radius:99px;padding:10px 15px;background:rgba(12,27,51,.975);color:#7399d8;font-size:10px;font-weight:720;letter-spacing:.09em;box-shadow:0 6px 24px rgba(1,6,18,.3)}.ry2-master-map-point b{color:#e4f0ff;font-weight:720}
 .ry2-mp-one{left:16%;top:27%}.ry2-mp-two{right:13%;top:23%}.ry2-mp-three{left:11%;bottom:22%}.ry2-mp-four{right:10%;bottom:30%}.ry2-mp-five{left:43%;bottom:9%}
@@ -207,9 +207,10 @@
 /* A point of light running the inner orbit, so the rings read as motion rather than decor. */
 .ry2-master-orbit-c{animation:ry2-orbitC 13s linear infinite}
 @keyframes ry2-orbitC{to{transform:rotate(360deg)}}
-.ry2-master-orbit-c::after{content:'';position:absolute;top:-4.5px;left:50%;margin-left:-4px;
-  width:8px;height:8px;border-radius:50%;background:#d8e9ff;
-  box-shadow:0 0 16px 4px rgba(122,176,255,.6);pointer-events:none}
+.ry2-master-orbit-c::after{content:'';position:absolute;top:-13.5px;left:50%;margin-left:-13px;
+  width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle,#d8e9ff 0 15%,rgba(167,205,255,.55) 32%,rgba(122,176,255,.18) 52%,transparent 72%);
+  pointer-events:none}
 
 /* One pulse per stage: five of these fill the eleven seconds the stages take to come round. */
 .ry2-master-system-sphere::after{content:'';position:absolute;left:50%;top:50%;
