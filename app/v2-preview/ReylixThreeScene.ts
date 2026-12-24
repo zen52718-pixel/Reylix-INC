@@ -335,10 +335,13 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // start at a good setting and let the scene measure itself - the loop below raises and
   // lowers this between 55% and 100% according to the frame times it actually gets.
   let qualityScale = 1;
+  let framingPull = 0;
   const resize=()=>{
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
     const cap=lowPower?1.4:1.5;const budget=lowPower?1150000:1500000;
     const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)))*qualityScale;
+    // A short or narrow canvas crops the rings. Step the camera back instead.
+    framingPull = Math.max(0,(1.62-(w/h)))*5.4;
     renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     if(!lowPower){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);}
   };
@@ -384,9 +387,12 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     // so the ridges pass and the reflection comes up to meet the object.
     camera.position.x=(paraX*.62+Math.sin(scrollV*1.1)*.5)*motionScale;
     camera.position.y=baseCamY-(paraY*.34+scrollV*.95)*motionScale;
-    camera.position.z=baseCamZ-scrollV*6.4*motionScale;
+    camera.position.z=baseCamZ+framingPull-scrollV*6.4*motionScale;
     camera.lookAt(0,-1.30+scrollV*.75*motionScale,-scrollV*2.2*motionScale);
-    sculptures.position.y=.55-scrollV*.28;
+    // Rest where the scene was composed; scroll takes it down from there. This read .55
+    // from the pinned-hero days and was lifting the object into the header at the top of
+    // the page.
+    sculptures.position.y=.26-scrollV*.28;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
     if(lowPower) renderer.render(scene,camera); else composer.render();
     if(!ready){ready=true;onReady();}

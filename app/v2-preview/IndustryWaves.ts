@@ -197,9 +197,46 @@ export function createIndustryWaves(opts: {
   core.add(cube);
   const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.045, tube, arc), ringMat);
   const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.032, tube, arc), ringMat);
+  const ringC = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.022, tube, arc), shade('#eaf3ff','#2a4f8e','#bcd8ff'));
   ringA.rotation.set(1.18, 0.3, 0);
   ringB.rotation.set(-0.55, 0.9, 0.4);
-  core.add(ringA, ringB);
+  ringC.rotation.set(0.42, -0.7, 1.1);
+  core.add(ringA, ringB, ringC);
+
+  // A plain box reads as a placeholder. What makes the homepage's object look made is
+  // what is happening at its edges and inside it, so this gets the same two things:
+  // a lit wireframe along every edge, and a facet glowing within.
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.44, 1.44, 1.44)),
+    new THREE.LineBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.55 }),
+  );
+  core.add(edges);
+  const facet = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.62, 0),
+    shade(preset.crest, preset.shallow, '#ffffff'),
+  );
+  core.add(facet);
+
+  // The halo that bloom would have given it, for the price of one quad.
+  const haloTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const g = cv.getContext('2d');
+    if (g) {
+      const rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(150,200,255,0.55)');
+      rg.addColorStop(0.4, 'rgba(70,140,245,0.22)');
+      rg.addColorStop(1, 'rgba(30,90,220,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+    }
+    return new THREE.CanvasTexture(cv);
+  })();
+  const haloMat = new THREE.SpriteMaterial({
+    map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85,
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.set(6.4, 6.4, 1);
+  halo.renderOrder = -2;
+  core.add(halo);
 
   let alive = true, visible = true, frame = 0, last = 0, elapsed = 0;
 
@@ -234,11 +271,13 @@ export function createIndustryWaves(opts: {
     elapsed += dt;
     uniforms.uTime.value = elapsed;
     const turn = reducedMotion ? 0.3 : 1;
-    core.rotation.y = elapsed * 0.26 * turn;
-    core.rotation.x = Math.sin(elapsed * 0.21 * turn) * 0.13;
-    core.position.y = 1.35 + Math.sin(elapsed * 0.42 * turn) * 0.14;
-    ringA.rotation.z = elapsed * 0.33 * turn;
-    ringB.rotation.z = -elapsed * 0.24 * turn;
+    core.rotation.y = elapsed * 0.62 * turn;
+    core.rotation.x = Math.sin(elapsed * 0.34 * turn) * 0.16;
+    core.position.y = 1.35 + Math.sin(elapsed * 0.52 * turn) * 0.16;
+    ringA.rotation.z = elapsed * 0.80 * turn;
+    ringB.rotation.z = -elapsed * 0.58 * turn;
+    ringC.rotation.z = elapsed * 1.05 * turn;
+    facet.rotation.set(elapsed * 0.5 * turn, elapsed * 0.66 * turn, 0);
     renderer.render(scene, camera);
     if (!ready) { ready = true; onReady?.(); }
   };
@@ -253,7 +292,7 @@ export function createIndustryWaves(opts: {
       canvas.removeEventListener('webglcontextlost', lost);
       geo.dispose(); mat.dispose();
       core.traverse(o=>{const m=o as THREE.Mesh; m.geometry?.dispose?.(); (m.material as THREE.Material)?.dispose?.();});
-      markTex.dispose();
+      markTex.dispose(); haloTex.dispose(); haloMat.dispose();
       renderer.dispose();
     },
   };
