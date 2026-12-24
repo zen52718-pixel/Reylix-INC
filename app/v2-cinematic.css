@@ -205,7 +205,17 @@
    The scene used to live inside the hero and end with it, so every section below was a
    flat panel on a dead background. Fixed behind the document it keeps running the whole
    way down, and the sections pass over it. */
-.ry2-world-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+/* The scene is a fixed layer behind the page and the page is a window onto it, so for any
+   moment the canvas is not painting - a buffer reallocation, a tab coming back - what showed
+   through was the root's near-black #050b16 while the scene is a lit blue sea. That is the
+   area the owner saw vanish and return. This paints that layer with the scene's own range
+   underneath the canvas, so there is no hole to see: when the scene draws it covers this
+   completely, and when it does not, what is left looks like the scene rather than a gap.
+   It goes HERE, under the canvas - on the hero itself it would cover the scene instead. */
+.ry2-world-layer{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(92% 56% at 50% 1%,#04070f 0 40%,rgba(4,7,15,0) 78%),
+    linear-gradient(180deg,#070c18 0%,#0e1f3e 22%,#17315d 40%,#1b3b6e 58%,#132b52 78%,#0a1730 100%)}
 .ry2-world-layer .rv2,.ry2-world-layer .rv2-world{width:100%;height:100%;min-height:0;max-height:none;background:transparent}
 .ry2-world-layer .rv2-visualControls,.ry2-world-layer .rv2-world3d .rv2-visualControls{display:none!important}
 /* preview.css loads after this file, so the plain selector lost the cascade and the
