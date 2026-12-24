@@ -349,13 +349,14 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     // ended up sitting across the headline. Short is the case that matters: step back so it
     // is smaller, and lift it into the band the copy leaves free.
     const squeeze = Math.max(0, (660 - h) / 660);
-    // The owner wants the object at the size it has on the first frame and asked for the
-    // shrink to go, not to be reduced: it stays where it starts. The height-based step-back
-    // is gone entirely. It is lifted instead, which buys the same clearance over the
-    // headline without taking anything off its size. The aspect term stays for genuinely
-    // narrow windows, where the rings would otherwise be cut off at the sides.
+    // The frame the owner picked is the scene's opening state: camera where it starts and
+    // the object where it was composed. Both adjustments I had added are off for his case.
+    // Removing the step-back kept the size; the lift I added in its place then pushed the
+    // object up out of frame and cut its top off, which was the whole complaint again. No
+    // lift. The aspect term stays only for genuinely narrow windows, where the rings would
+    // be cut off at the sides instead.
     framingPull = Math.max(0,(1.62-(w/h)))*5.4;
-    shortLift = squeeze * 2.6;
+    shortLift = 0;
     // Reallocating the drawing buffer is expensive on a weak GPU - hundreds of ms - and a
     // ResizeObserver fires for changes that leave the size identical. Do nothing then.
     if(w===lastW && h===lastH && Math.abs(dpr-lastDpr)<.001) return;
