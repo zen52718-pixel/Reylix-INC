@@ -349,11 +349,13 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     // ended up sitting across the headline. Short is the case that matters: step back so it
     // is smaller, and lift it into the band the copy leaves free.
     const squeeze = Math.max(0, (660 - h) / 660);
-    // The owner compared the first frame, before this pull is applied, with the settled
-    // state and prefers the first: bigger and bolder. So pull back about half as far and
-    // lift a little more, which keeps it clear of the headline at the size he liked.
-    framingPull = squeeze * 3.4 + Math.max(0,(1.62-(w/h)))*5.4;
-    shortLift = squeeze * 1.45;
+    // The owner wants the object at the size it has on the first frame and asked for the
+    // shrink to go, not to be reduced: it stays where it starts. The height-based step-back
+    // is gone entirely. It is lifted instead, which buys the same clearance over the
+    // headline without taking anything off its size. The aspect term stays for genuinely
+    // narrow windows, where the rings would otherwise be cut off at the sides.
+    framingPull = Math.max(0,(1.62-(w/h)))*5.4;
+    shortLift = squeeze * 2.6;
     // Reallocating the drawing buffer is expensive on a weak GPU - hundreds of ms - and a
     // ResizeObserver fires for changes that leave the size identical. Do nothing then.
     if(w===lastW && h===lastH && Math.abs(dpr-lastDpr)<.001) return;
