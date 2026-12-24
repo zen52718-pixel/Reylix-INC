@@ -337,13 +337,19 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // start at a good setting and let the scene measure itself - the loop below raises and
   // lowers this between 55% and 100% according to the frame times it actually gets.
   let qualityScale = 1;
-  let framingPull = 0;
+  let framingPull = 0, shortLift = 0;
   const resize=()=>{
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
     const cap=lowPower?1.4:1.5;const budget=lowPower?1150000:1500000;
     const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(budget/(w*h)))*qualityScale;
     // A short or narrow canvas crops the rings. Step the camera back instead.
-    framingPull = Math.max(0,(1.62-(w/h)))*5.4;
+    // This keyed off aspect, so it only fired on narrow canvases. The owner's window is
+    // 1280x559 - wide and SHORT - where aspect is 2.7 and this did nothing, and the object
+    // ended up sitting across the headline. Short is the case that matters: step back so it
+    // is smaller, and lift it into the band the copy leaves free.
+    const squeeze = Math.max(0, (660 - h) / 660);
+    framingPull = squeeze * 7.2 + Math.max(0,(1.62-(w/h)))*5.4;
+    shortLift = squeeze * 1.15;
     renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     if(!lowPower){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);}
   };
@@ -397,7 +403,7 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     // Rest where the scene was composed; scroll takes it down from there. This read .55
     // from the pinned-hero days and was lifting the object into the header at the top of
     // the page.
-    sculptures.position.y=.26-scrollV*.28;
+    sculptures.position.y=.26+shortLift-scrollV*.28;
     if(animation){ambientDust.rotation.y=elapsed*.012;ambientDust.position.y=Math.sin(elapsed*.21)*.16-scrollV*.5;}
     if(lowPower) renderer.render(scene,camera); else composer.render();
     if(!ready){ready=true;onReady();}

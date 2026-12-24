@@ -188,7 +188,7 @@ export function createIndustryWaves(opts: {
   // NDC (0.51, 0.00). The object now takes that exact spot and roughly that size, so the
   // moment the scene comes up reads as the same logo, not a second one arriving higher.
   core.position.set(2.904, 1.017, -4.1);
-  core.scale.setScalar(1.05);
+  core.scale.setScalar(1.05); // resize() refines this for the actual canvas
   scene.add(core);
 
   const tube = light ? 8 : 12, arc = light ? 52 : 86;
@@ -255,6 +255,10 @@ export function createIndustryWaves(opts: {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // The camera's vertical field of view is fixed, so on a short canvas the object fills a
+    // far larger share of it. Sized against the 667px canvas this was tuned on; without this
+    // it runs off the edge of a laptop window.
+    core.scale.setScalar(1.05 * Math.min(1.1, Math.max(0.5, h / 667)));
   };
   const ro = new ResizeObserver(resize);
   ro.observe(container);
