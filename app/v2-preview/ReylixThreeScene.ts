@@ -336,8 +336,9 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   // been wrong with this scene: too low and it looks soft, too high and it stutters. So
   // start at a good setting and let the scene measure itself - the loop below raises and
   // lowers this between 55% and 100% according to the frame times it actually gets.
-  let qualityScale = 1;
+  let qualityScale = 1, lastQualityChange = 0;
   let framingPull = 0, shortLift = 0;
+  let lastW=0,lastH=0,lastDpr=0;
   const resize=()=>{
     const r=container.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
     const cap=lowPower?1.4:1.5;const budget=lowPower?1150000:1500000;
@@ -350,6 +351,10 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
     const squeeze = Math.max(0, (660 - h) / 660);
     framingPull = squeeze * 7.2 + Math.max(0,(1.62-(w/h)))*5.4;
     shortLift = squeeze * 1.15;
+    // Reallocating the drawing buffer is expensive on a weak GPU - hundreds of ms - and a
+    // ResizeObserver fires for changes that leave the size identical. Do nothing then.
+    if(w===lastW && h===lastH && Math.abs(dpr-lastDpr)<.001) return;
+    lastW=w;lastH=h;lastDpr=dpr;
     renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     if(!lowPower){composer.setPixelRatio(dpr);composer.setSize(w,h);bloom.setSize(w,h);}
   };
@@ -381,7 +386,12 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
         const want = slowShare>0.34 ? Math.max(.55,qualityScale*.84)
                    : quickShare>0.9 ? Math.min(1,qualityScale*1.1)
                    : qualityScale;
-        if(Math.abs(want-qualityScale)>.02){ qualityScale=want; resize(); }
+        // Each change here reallocates the buffer, which is itself a stall the owner sees.
+        // So only act on a decisive difference, and no more than once every six seconds -
+        // otherwise the thing meant to smooth the scene is what keeps interrupting it.
+        if(Math.abs(want-qualityScale)>.08 && now-lastQualityChange>6000){
+          qualityScale=want; lastQualityChange=now; resize();
+        }
       }
     }
     last=now;

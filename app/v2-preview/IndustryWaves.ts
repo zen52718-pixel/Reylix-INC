@@ -247,10 +247,13 @@ export function createIndustryWaves(opts: {
   const observer = new IntersectionObserver(e => { visible = e[0]?.isIntersecting ?? false; }, { threshold: 0, rootMargin: '140px' });
   observer.observe(container);
 
+  let lastW = 0, lastH = 0, lastDpr = 0;
   const resize = () => {
     const r = container.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     const dpr = Math.min(window.devicePixelRatio || 1, light ? 1 : 1.3);
+    if (w === lastW && h === lastH && Math.abs(dpr - lastDpr) < 0.001) return;
+    lastW = w; lastH = h; lastDpr = dpr;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
