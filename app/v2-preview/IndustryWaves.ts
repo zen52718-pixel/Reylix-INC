@@ -184,8 +184,11 @@ export function createIndustryWaves(opts: {
   });
 
   const core = new THREE.Group();
-  core.position.set(2.35, 1.35, -4.1);
-  core.scale.setScalar(0.82);
+  // Measured against where the CSS ring art stands on the owner's 1009x768: canvas-local
+  // NDC (0.51, 0.00). The object now takes that exact spot and roughly that size, so the
+  // moment the scene comes up reads as the same logo, not a second one arriving higher.
+  core.position.set(2.904, 1.017, -4.1);
+  core.scale.setScalar(1.05);
   scene.add(core);
 
   const tube = light ? 8 : 12, arc = light ? 52 : 86;
@@ -264,13 +267,19 @@ export function createIndustryWaves(opts: {
   const render = (now: number) => {
     if (!alive) return;
     frame = requestAnimationFrame(render);
-    if (!visible || document.hidden) return;
-    if (last && now - last < 32) return;
+    if (document.hidden) return;
+    // Stopping dead offscreen let the canvas go blank on a weak GPU, so coming back took
+    // a second or two to look right. Offscreen it ticks over instead: about two frames a
+    // second, which costs nothing and means there is always a frame to show.
+    if (!visible) { if (now - last < 480) return; }
+    else if (last && now - last < 32) return;
     const dt = last ? Math.min((now - last) * 0.001, 0.05) : 0;
     last = now;
     elapsed += dt;
     uniforms.uTime.value = elapsed;
-    const turn = reducedMotion ? 0.3 : 1;
+    // Reduced motion asks for less movement, not for a thing that looks broken: at 0.3
+    // this took half a minute to come round and read as frozen.
+    const turn = reducedMotion ? 0.8 : 1;
     core.rotation.y = elapsed * 0.62 * turn;
     core.rotation.x = Math.sin(elapsed * 0.34 * turn) * 0.16;
     core.position.y = 1.35 + Math.sin(elapsed * 0.52 * turn) * 0.16;

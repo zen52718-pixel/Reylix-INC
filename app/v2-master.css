@@ -225,15 +225,15 @@
 
 /* Reduced motion gets the same picture at a pace that does not demand attention. */
 @media(prefers-reduced-motion:reduce){
-  .ry2-master-map-point,.ry2-master-map-point::after{animation-duration:26s}
-  .ry2-mp-two,.ry2-mp-two::after{animation-delay:5.2s}
-  .ry2-mp-three,.ry2-mp-three::after{animation-delay:10.4s}
-  .ry2-mp-four,.ry2-mp-four::after{animation-delay:15.6s}
-  .ry2-mp-five,.ry2-mp-five::after{animation-delay:20.8s}
-  .ry2-master-orbit-a{animation-duration:70s}
-  .ry2-master-orbit-b{animation-duration:90s}
-  .ry2-master-orbit-c{animation-duration:40s}
-  .ry2-master-system-sphere::after{animation-duration:5.2s}
+  .ry2-master-map-point,.ry2-master-map-point::after{animation-duration:15s}
+  .ry2-mp-two,.ry2-mp-two::after{animation-delay:3s}
+  .ry2-mp-three,.ry2-mp-three::after{animation-delay:6s}
+  .ry2-mp-four,.ry2-mp-four::after{animation-delay:9s}
+  .ry2-mp-five,.ry2-mp-five::after{animation-delay:12s}
+  .ry2-master-orbit-a{animation-duration:32s}
+  .ry2-master-orbit-b{animation-duration:41s}
+  .ry2-master-orbit-c{animation-duration:17s}
+  .ry2-master-system-sphere::after{animation-duration:3.2s}
 }
 
 /* ---- page intro art, rebuilt ---------------------------------------------------------
@@ -303,8 +303,8 @@
 }
 
 @media(prefers-reduced-motion:reduce){
-  .ry2-intro-a{animation-duration:150s}
-  .ry2-intro-b{animation-duration:190s}
+  .ry2-intro-a{animation-duration:58s}
+  .ry2-intro-b{animation-duration:76s}
 }
 
 /* The rings carry rotateY, which does nothing without a perspective to view it through:
@@ -335,4 +335,6 @@
    copy of the same idea. They stay in the markup as the fallback for anything without
    WebGL, and step aside the moment the scene reports itself live. */
 .ry2-intro-waves.is-live ~ .ry2-container .ry2-intro-orbit,
-.ry2-intro-waves.is-live ~ .ry2-container .ry2-intro-center{opacity:0;transition:opacity .8s ease}
+.ry2-intro-waves.is-live ~ .ry2-container .ry2-intro-center,
+.ry2-intro-waves.is-pending ~ .ry2-container .ry2-intro-orbit,
+.ry2-intro-waves.is-pending ~ .ry2-container .ry2-intro-center{opacity:0}

@@ -299,7 +299,9 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
 
   // Reduced motion keeps the scene alive but damps travel and parallax: stillness is not
   // what the setting asks for, large sweeping movement is.
-  const motionScale = reducedMotion ? .28 : 1;
+  // At .28 the camera barely answered the scroll, which is partly why the object seemed to
+  // sit high and stay there. Reduced motion should soften the travel, not cancel it.
+  const motionScale = reducedMotion ? .75 : 1;
   let alive=true,visible=true,animation=true,last=0,elapsed=0,frame=0;
   let samples=0,slow=0,quick=0;
   let drag=false,targetY=.15,targetX=-.11,rotY=.15,rotX=-.11,downX=0,downY=0;
@@ -352,8 +354,11 @@ export function createReylixThreeScene(opts: ReylixThreeOptions): ReylixThreeCon
   const render=(now:number)=>{
     if(!alive)return;
     frame=requestAnimationFrame(render);
-    if(!visible||document.hidden)return;
-    if(last && now-last<31)return;
+    if(document.hidden)return;
+    // Same as the industry scene: offscreen it ticks over rather than stopping dead, so the
+    // canvas never goes blank and coming back is instant instead of a second or two.
+    if(!visible){ if(now-last<480) return; }
+    else if(last && now-last<31)return;
     const dt=last?Math.min((now-last)*.001,.055):0;
     // Watch the real cost of a frame and trade resolution for smoothness, or back again.
     if(last){

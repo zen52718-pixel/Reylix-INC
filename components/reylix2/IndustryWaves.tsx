@@ -9,37 +9,45 @@ import { useEffect, useRef, useState } from 'react';
 export function IndustryWaves({ slug }: { slug: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState(false);
+  // 'idle' is what the server renders, so the CSS art is the logo when JS never runs.
+  // The moment this mounts we know the real one is coming, so the art steps aside then
+  // rather than being swapped out under the visitor three seconds later.
+  const [state, setState] = useState<'idle' | 'pending' | 'live'>('idle');
 
   useEffect(() => {
     const canvas = canvasRef.current, host = hostRef.current;
     if (!canvas || !host) return;
     let controller: { destroy: () => void } | null = null;
     let cancelled = false;
+    setState('pending');
 
     import('@/app/v2-preview/IndustryWaves')
       .then(({ createIndustryWaves, WAVE_PRESETS }) => {
         if (cancelled) return;
         const preset = WAVE_PRESETS[slug];
         // No preset means no water, rather than someone else's water.
-        if (!preset) return;
+        if (!preset) { setState('idle'); return; }
         controller = createIndustryWaves({
           canvas,
           container: host,
           preset,
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-          onReady: () => setLive(true),
-          onFailure: () => setLive(false),
+          onReady: () => setState('live'),
+          onFailure: () => setState('idle'),
         });
       })
-      .catch(() => { /* the page is complete without it */ });
+      .catch(() => setState('idle'));
 
-    return () => { cancelled = true; controller?.destroy(); };
+    return () => { cancelled = true; setState('idle'); controller?.destroy(); };
   }, [slug]);
 
   return (
-    <div ref={hostRef} className={'ry2-intro-waves' + (live ? ' is-live' : '')} aria-hidden="true">
-      <canvas ref={canvasRef} className={live ? 'is-live' : ''} />
+    <div
+      ref={hostRef}
+      className={'ry2-intro-waves' + (state === 'live' ? ' is-live' : state === 'pending' ? ' is-pending' : '')}
+      aria-hidden="true"
+    >
+      <canvas ref={canvasRef} className={state === 'live' ? 'is-live' : ''} />
     </div>
   );
 }
