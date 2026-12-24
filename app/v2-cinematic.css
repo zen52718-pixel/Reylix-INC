@@ -239,7 +239,12 @@
    At z-index:-1 the gradient dropped below the world layer, so it darkened nothing and
    every section below the hero sat on a fully lit scene with its text unreadable. A plain
    background paints in DOM order, which is after the world layer, so it works. */
-.ry2-section{background-color:rgba(6,11,22,.955)!important;position:relative}
+/* These sat at 95.5%, so the fixed scene behind the page showed faintly through every one
+   of them. Below the hero the scene is deliberately slowed, so that faint showing-through
+   froze and then caught up - which is the area the owner saw go and come back. Opaque: the
+   scene belongs to the hero, and nothing below it is a window any more. The compositor
+   also stops having to blend each of these over a live canvas every frame. */
+.ry2-section{background-color:#060b16!important;position:relative}
 .ry2-master-ticker{position:relative;z-index:1}
 
 /* ---- index as a navigator ----------------------------------------------------------- */
@@ -255,8 +260,8 @@
 
 /* The panel. Dark glass so the world stays visible behind what you are reading. */
 .ry2-cine-panel{position:fixed;left:0;top:0;bottom:0;width:min(430px,88vw);z-index:60;
-  background:linear-gradient(180deg,rgba(7,13,26,.96),rgba(5,10,20,.98));
-  border-right:1px solid rgba(149,183,247,.18);backdrop-filter:blur(16px);
+  background:linear-gradient(180deg,#070d1a,#050a14);
+  border-right:1px solid rgba(149,183,247,.18);
   padding:104px 38px 44px;overflow-y:auto;
   transform:translateX(-102%);visibility:hidden;
   transition:transform .52s cubic-bezier(.2,.7,.2,1),visibility .52s}

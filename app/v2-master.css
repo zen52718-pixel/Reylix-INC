@@ -4,7 +4,7 @@
 /* No backdrop blur here. The header is sticky, so its backdrop is recomposited on every
    scrolled frame, and behind a background this opaque the blur was never visible - it
    was pure cost, and on an integrated GPU a large one. */
-.ry2-header{position:sticky;top:0;z-index:120;min-height:79px;background:rgba(5,10,20,.965);border-color:rgba(172,199,245,.1)}
+.ry2-header{position:sticky;top:0;z-index:120;min-height:79px;background:#050a14;border-color:rgba(172,199,245,.1)}
 .ry2-header-inner{min-height:79px}
 .ry2-wordmark{font-size:19px;letter-spacing:.075em!important}
 .ry2-nav-desktop{gap:29px}
